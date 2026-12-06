@@ -143,7 +143,8 @@ function render() {
       <div class="hl">${esc(h.highlight)}</div>
       <div class="sterren">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="${n <= mijnS ? "aan" : ""} ${n === mijnS ? "gekozen" : ""}" aria-label="${n} sterren">${STER}<span>${LABELS[n - 1]}</span></button>`).join("")}</div>
       ${mijnS ? `<div class="ok">${binnen ? `Stem binnen, ${mijnS} ${mijnS === 1 ? "ster" : "sterren"}. Wijzigen mag nog.` : "Stem wordt verstuurd…"}</div>` : `<p class="dim" style="margin:0;text-align:center">Hoeveel sterren geef jij dit huis?</p>`}
-      <a href="${h.url}" target="_blank" rel="noopener" style="text-align:center">Meer foto's op de site</a>
+      <div class="dim" style="text-align:center">${prijsInfo(h) ? `22 t/m 25 jan ${prijsInfo(h).totaal}, ${prijsInfo(h).pp} p.p.` : "Prijs nog niet bekend"}</div>
+      <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap"><a href="${h.url}" target="_blank" rel="noopener">Meer foto's</a><a href="${kaartLink(h)}" target="_blank" rel="noopener">Op de kaart</a></div>
     </div>`;
     m.querySelectorAll(".sterren button").forEach(bt => bt.onclick = () => {
       const n = +bt.dataset.n;
@@ -161,7 +162,7 @@ function render() {
       m.innerHTML = `<div class="blok">
         <div><h2>${esc(R.titel)}</h2><p class="hl" style="margin:.3em 0 0">${max === 1 ? "Kies je winnaar" : `Kies je ${max} favorieten`}</p></div>
         <div class="keuzes">${st.ids.map(id => { const h = H[id]; const aan = keuze.includes(id);
-          return `<button class="keuze ${aan ? "aan" : ""}" data-id="${id}"><span class="ft">${img(h.fotos[0])}</span><span><b>${esc(h.naam)}</b><small>${esc(h.plaats)}, ${esc(h.personen)} pers.</small></span><span class="vink">${aan ? keuze.indexOf(id) + 1 : ""}</span></button>`; }).join("")}</div>
+          return `<button class="keuze ${aan ? "aan" : ""}" data-id="${id}"><span class="ft">${img(h.fotos[0])}</span><span><b>${esc(h.naam)}</b><small>${esc(h.plaats)}${prijsInfo(h) ? ", " + prijsInfo(h).pp + " p.p." : ""}</small></span><span class="vink">${aan ? keuze.indexOf(id) + 1 : ""}</span></button>`; }).join("")}</div>
         <button class="groot" id="stuur" ${keuze.length === max ? "" : "disabled"}>${keuze.length === max ? "Stem!" : `Nog ${max - keuze.length} kiezen`}</button>
         ${mijn[st.ronde] ? `<div class="ok">${binnen ? "Je stem is binnen. Je mag nog wisselen tot de uitslag." : "Stem wordt verstuurd…"}</div>` : ""}
       </div>`;

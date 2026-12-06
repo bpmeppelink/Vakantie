@@ -45,6 +45,9 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .fotos .hoofd img.zicht { opacity: 1; }
 .fotos .klein { border-radius: var(--r); overflow: hidden; background: var(--panel); position: relative; }
 .fotos .klein img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fotos .kaart-tv iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.fotos .kaart-tv span { position: absolute; left: 10px; bottom: 10px; z-index: 2; background: var(--bg); padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: .8em; }
+.feit.geld b { color: var(--geel); }
 .fotos .nummer { position: absolute; top: 18px; left: 18px; z-index: 2; font-family: Bungee; font-size: 1.3em; background: var(--geel); color: #1b1300; padding: 8px 18px; border-radius: 999px; }
 .info { display: flex; flex-direction: column; gap: .9em; }
 .info .plaats { font-weight: 800; color: var(--dim); text-transform: none; font-size: 1.1em; }
@@ -249,6 +252,11 @@ function feit(label, waarde, breed) {
   const onb = waarde === "?";
   return `<div class="feit${breed ? " breed" : ""}${onb ? " onb" : ""}"><span>${label}</span><b>${onb ? "Staat niet op de site" : esc(waarde)}</b></div>`;
 }
+function prijsFeiten(h) {
+  const p = prijsInfo(h);
+  if (!p) return `<div class="feit onb breed"><span>Prijs 22 t/m 25 jan</span><b>Nog opzoeken</b></div>`;
+  return `<div class="feit geld"><span>Per nacht</span><b>${p.nacht}</b></div><div class="feit geld"><span>22 t/m 25 jan, ${PERSONEN} pers.</span><b>${p.totaal}</b><span>${p.pp} p.p.</span></div>`;
+}
 let carrousel = null;
 function stopCarrousel() { if (carrousel) clearInterval(carrousel); carrousel = null; }
 
@@ -287,7 +295,7 @@ function renderHuis() {
     <div class="fotos">
       <div class="hoofd" id="hoofd">${h.fotos.map((f, i) => img(f, i === 0 ? "zicht" : "")).join("")}<span class="nummer">Huis ${S.idx + 1} van ${S.ids.length}</span></div>
       <div class="klein">${img(f1)}</div>
-      <div class="klein">${img(f2)}</div>
+      <div class="klein kaart-tv"><iframe src="${kaartEmbed(h)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Kaart ${esc(h.plaats)}"></iframe><span>${esc(h.plaats)}</span></div>
     </div>
     <div class="info rijs">
       <div class="plaats">${esc(h.plaats)}</div>
@@ -297,10 +305,11 @@ function renderHuis() {
         ${feit("Max. personen", h.personen)}${feit("Slaapkamers", h.slaapkamers)}
         ${feit("Bedden", h.bedden, true)}
         ${feit("Open haard", h.haard)}${feit("Vrijstaand", h.vrijstaand)}
+        ${prijsFeiten(h)}
       </div>
       <div class="extras">${h.extras.map(x => `<span class="pill">${esc(x)}</span>`).join("")}</div>
       <div class="wist">${esc(h.feit)}</div>
-      <div class="prijs dim">${esc(h.prijs)}</div>
+      ${h.prijs ? `<div class="prijs dim">${esc(h.prijs)}</div>` : ""}
     </div>
   </section>`;
 }
@@ -312,7 +321,7 @@ function renderStem() {
     return `<article class="kaart pop" style="animation-delay:${i * .12}s">
       <div class="ft">${img(h.fotos[0])}<span class="nummer">${h.nr}</span></div>
       <div class="tx"><h3>${esc(h.naam)}</h3><div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>
-      <div class="mini"><span class="pill">${esc(h.personen)} pers.</span>${h.slaapkamers !== "?" ? `<span class="pill">${esc(h.slaapkamers.split(",")[0])} slaapk.</span>` : ""}${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}${h.vrijstaand === "Ja" ? `<span class="pill">Vrijstaand</span>` : ""}</div></div>
+      <div class="mini"><span class="pill">${esc(h.personen)} pers.</span>${h.slaapkamers !== "?" ? `<span class="pill">${esc(h.slaapkamers.split(",")[0])} slaapk.</span>` : ""}${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}${h.vrijstaand === "Ja" ? `<span class="pill">Vrijstaand</span>` : ""}${prijsInfo(h) ? `<span class="pill" style="background:var(--geel);color:#1b1300">${prijsInfo(h).pp} p.p.</span>` : ""}</div></div>
     </article>`;
   }).join("")}</div>`;
 }
@@ -335,7 +344,7 @@ function renderWinnaar() {
     <div class="tx"><small class="pop">De winnaar is</small><h1 class="pop" style="animation-delay:.3s">${esc(h.naam)}</h1>
     <div class="hl" style="font-size:1.6em;font-weight:800">${esc(h.highlight)}</div>
     <div class="stats"><span class="pill">${esc(h.plaats)}</span><span class="pill">${esc(h.personen)} personen</span>${h.slaapkamers !== "?" ? `<span class="pill">${esc(h.slaapkamers)} slaapkamers</span>` : ""}${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}</div>
-    <p>${esc(h.prijs)}</p>
+    <p>${prijsInfo(h) ? `22 t/m 25 januari ${prijsInfo(h).totaal}, dat is ${prijsInfo(h).pp} per persoon.` : esc(h.prijs)}</p>
     <p><a href="${h.url}" target="_blank" rel="noopener">Bekijk en boek op de site</a></p></div>
   </section>`;
 }
