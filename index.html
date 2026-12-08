@@ -261,7 +261,8 @@ let carrousel = null;
 function stopCarrousel() { if (carrousel) clearInterval(carrousel); carrousel = null; }
 
 function renderLobby() {
-  const qr = qrcode(0, "M"); qr.addData(joinUrl()); qr.make();
+  let qrSvg = "";
+  try { const qr = qrcode(0, "M"); qr.addData(joinUrl()); qr.make(); qrSvg = qr.createSvgTag(8, 2); } catch (e) { qrSvg = ""; }
   const namen = Object.values(S.spelers);
   return `<section class="lobby">
     <div>
@@ -271,7 +272,7 @@ function renderLobby() {
       <div class="spelers">${namen.length ? namen.map(n => `<span class="pill pop">${esc(n)}</span>`).join("") : `<span class="dim">Nog niemand binnen…</span>`}</div>
     </div>
     <div class="toegang pop">
-      <div class="qr">${qr.createSvgTag(8, 2)}</div>
+      <div class="qr">${qrSvg}</div>
       <div class="code">${S.code}</div>
       <div class="url">${esc(joinUrl().replace(/^https?:\/\//, ""))}</div>
     </div>
@@ -363,16 +364,17 @@ function renderBalk() {
       spelers.map(([p, n]) => `<span class="pill ${g.has(p) ? "ok" : "nog"}">${esc(n)}</span>`).join("");
   } else if (S.fase === "lobby") {
     wie = `<span class="dim">${spelers.length} ${spelers.length === 1 ? "speler" : "spelers"} binnen</span>`;
-  } else wie = `<span class="dim">Code ${S.code}</span>`;
+  }
+  if (S.fase !== "lobby") wie = `<span class="pill" style="background:var(--geel);color:#1b1300">Code ${S.code}</span>` + wie;
   const label = { lobby: "Start de quiz", intro: S.ronde === 1 ? "Eerste huis" : "Stemmen maar", huis: S.idx < S.ids.length - 1 ? "Volgend huis" : "Naar de uitslag", stem: "Toon uitslag", uitslag: S.ronde === 3 ? "Onthul de winnaar" : `Naar ronde ${S.ronde + 1}`, winnaar: "" }[S.fase];
   b.innerHTML = `<span class="net ${online ? "aan" : ""}" title="${online ? "Verbonden" : "Niet verbonden"}"></span><div class="wie">${wie}</div>
     ${["huis", "stem", "uitslag"].includes(S.fase) ? `<button class="ghost" id="bTerug">Terug</button>` : ""}
-    ${S.fase === "winnaar" ? `<button class="ghost" id="bOpnieuw">Nog een keer spelen</button>` : ""}
-    ${S.fase === "lobby" ? `<button class="ghost" id="bNieuw" title="Nieuwe code, iedereen moet opnieuw meedoen">Nieuwe code</button>` : ""}
+    ${S.fase === "lobby" ? `<button class="ghost" id="bNieuw" title="Nieuwe code, iedereen moet opnieuw meedoen">Nieuwe code</button>` : `<button class="ghost" id="bStart">Nieuw spel</button>`}
     ${label ? `<button id="bVerder" ${S.fase === "lobby" && !spelers.length ? "disabled" : ""}>${label}</button>` : ""}`;
   $("#bVerder") && ($("#bVerder").onclick = volgende);
   $("#bTerug") && ($("#bTerug").onclick = terug);
   $("#bOpnieuw") && ($("#bOpnieuw").onclick = opnieuw);
+  $("#bStart") && ($("#bStart").onclick = () => { if (confirm("Terug naar het beginscherm met de QR-code? De stemmen van dit spel worden gewist.")) opnieuw(); });
   $("#bNieuw") && ($("#bNieuw").onclick = () => { try { localStorage.removeItem(OPSLAG); } catch (e) {} location.href = location.pathname; });
 }
 
