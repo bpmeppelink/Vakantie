@@ -1,4 +1,4 @@
-// De 9 huizen. Gegevens van de verhuursites (december 2026). "?" = staat niet op de site.
+// De huizen. Gegevens van de verhuursites (december 2026). "?" = staat niet op de site.
 const VA = "https://www.villa-ardennen.nl/media/419/general/";
 const AR = "https://images.ardenneresidences.com/";
 const AE = "https://www.ardennes-etape.be/vakantiehuizen-ardennen/";
@@ -18,6 +18,10 @@ function vaFotos(pad, files) {
     alt: VA + pad + "/afbeeldingen/600x400xcover@70@@/" + f,
     klein: VA + pad + "/afbeeldingen/600x400xcover@70@@/" + f
   }));
+}
+function bvFotos(id, files) {
+  const B = "https://images.oyoroomscdn.com/uploads/hotel_image/" + id + "/";
+  return files.map(f => ({ src: B + "large/" + f, alt: B + "medium/" + f, klein: B + "medium/" + f }));
 }
 function aeFotos(pad, files) {
   return files.map(f => ({ src: AE + pad + "/" + f, alt: "", klein: AE + pad + "/" + f }));
@@ -122,6 +126,28 @@ const HUIZEN = [
     prijs: "Ter vergelijking, alleen vrijdag 22 t/m zondag 24 jan kost €1.936 all-in. Borg €800.",
     url: "https://www.ardennes-etape.nl/vakantiehuizen-ardennen/Herbeumont/Cottage-107529-03/",
     fotos: aeFotos("Herbeumont/Cottage-107529-03", ["Maison_FicheV2-Cottages-107529-03-Herbeumont-1512186-1L.jpg", "Maison_FicheV2Carre-Cottages-107529-03-Herbeumont-1512173-1L.jpg", "Maison_FicheV2Carre-Cottages-107529-03-Herbeumont-1512185-1L.jpg", "Maison_FicheV2Carre-Cottages-107529-03-Herbeumont-1512191-1L.jpg", "Maison_FicheV2Carre-Cottages-107529-03-Herbeumont-1512165-1L.jpg"])
+  },
+  {
+    id: "warizy", nr: 10, naam: "Villa Warizy", plaats: "Warizy (Rendeux)",
+    kleur: "#5f0f40",
+    highlight: "Sauna en open haard, 100 meter van het bos",
+    personen: "10", slaapkamers: "5", bedden: "?", haard: "Ja", vrijstaand: "?",
+    extras: ["Sauna", "Open haard", "4 badkamers", "Hond mag mee"],
+    feit: "250 m² en gasten geven het een 4,1 uit 140 beoordelingen. La Roche-en-Ardenne ligt om de hoek.",
+    prijs: "Prijs met gratis annuleren tot 10 dec. en kortingscode BV2027. Zonder annuleren €831.",
+    url: "https://www.belvilla.nl/be/100002843/?checkin=22%2F01%2F2027&checkout=25%2F01%2F2027",
+    fotos: bvFotos("100002843", ["58891_lsr_2016092036998565424.jpg", "58891_lsr_2016092036970258851.jpg", "58891_lsr_2013052924529559919.jpg"])
+  },
+  {
+    id: "lierneux", nr: 11, naam: "Heuvelverblijf met vijver", plaats: "Lierneux",
+    kleur: "#0f4c5c",
+    highlight: "Speelkamer met biljart, airhockey, tafelvoetbal en tafeltennis",
+    personen: "9", slaapkamers: "5", bedden: "?", haard: "Ja", vrijstaand: "?",
+    extras: ["Biljart en airhockey", "Open haard", "Tuin met vijver", "4 badkamers"],
+    feit: "400 m² op een heuvel met uitzicht op Baneux. De Baraque de Fraiture ligt op 5 km.",
+    prijs: "Prijs met gratis annuleren tot 10 dec. en kortingscode BV2027. Zonder annuleren €813.",
+    url: "https://www.belvilla.nl/be/100017903/?checkin=22%2F01%2F2027&checkout=25%2F01%2F2027",
+    fotos: bvFotos("100017903", ["214741_lsr_20140410539674472005.jpg", "214741_lsr_2014032730696677834.jpg", "214741_lsr_2014032730710957923.jpg"])
   }
 ];
 
@@ -165,7 +191,9 @@ const LIGGING = {
   rotskam: "Barvaux-sur-Ourthe, Durbuy, België",
   maredsous: "Abbaye de Maredsous, Anhée, België",
   vresse: "Chairière, Vresse-sur-Semois, België",
-  herbeumont: "Herbeumont, België"
+  herbeumont: "Herbeumont, België",
+  warizy: "Warizy, Rendeux, België",
+  lierneux: "Lierneux, België"
 };
 
 // ---------- Prijzen vrijdag 22 t/m maandag 25 januari 2027 (3 nachten) ----------
@@ -182,7 +210,9 @@ const PRIJS_3N = {
   rotskam: null,
   maredsous: null,
   vresse: null,
-  herbeumont: null
+  herbeumont: null,
+  warizy: 872,
+  lierneux: 854
 };
 
 HUIZEN.forEach(h => { h.kaart = LIGGING[h.id]; h.totaal = PRIJS_3N[h.id]; });

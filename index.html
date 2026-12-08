@@ -6,7 +6,7 @@
 <title>De Ardennen Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=10">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -144,8 +144,8 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=8"></script>
-<script src="net.js?v=8"></script>
+<script src="data.js?v=10"></script>
+<script src="net.js?v=10"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -247,23 +247,40 @@ function ruis(c, duur) {
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const src = c.createBufferSource(); src.buffer = buf; return src;
 }
-function tik(hoog, luid) {
+let uitgang = null;
+function master(c) {
+  if (!uitgang) {
+    const comp = c.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 6;
+    const g = c.createGain(); g.gain.value = 1.4; g.connect(comp); comp.connect(c.destination); uitgang = g;
+  }
+  return uitgang;
+}
+// Tik van de klok. spanning loopt van 0 (net begonnen) tot 1 (tijd bijna op)
+function tik(hoog, spanning, dreun) {
   const c = geluid && audio(); if (!c) return;
-  const t = c.currentTime, g = c.createGain(), f = c.createBiquadFilter(), n = ruis(c, .05);
-  f.type = "bandpass"; f.frequency.value = hoog ? 2600 : 1700; f.Q.value = 6;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(luid ? 1.6 : .8, t + .002); g.gain.exponentialRampToValueAtTime(.001, t + .05);
-  n.connect(f); f.connect(g); g.connect(c.destination); n.start(t); n.stop(t + .06);
+  const t = c.currentTime, uit = master(c);
+  const toon = (hoog ? 2400 : 1600) + spanning * 900;
+  const g = c.createGain(), f = c.createBiquadFilter(), n = ruis(c, .06);
+  f.type = "bandpass"; f.frequency.value = toon; f.Q.value = 5;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(3.2 + spanning * 2, t + .002); g.gain.exponentialRampToValueAtTime(.001, t + .06);
+  n.connect(f); f.connect(g); g.connect(uit); n.start(t); n.stop(t + .07);
   const o = c.createOscillator(), og = c.createGain();
-  o.type = "triangle"; o.frequency.value = hoog ? 1250 : 900;
-  og.gain.setValueAtTime(luid ? .35 : .15, t); og.gain.exponentialRampToValueAtTime(.001, t + .04);
-  o.connect(og); og.connect(c.destination); o.start(t); o.stop(t + .05);
+  o.type = "square"; o.frequency.value = (hoog ? 1100 : 800) + spanning * 500;
+  og.gain.setValueAtTime(.22 + spanning * .2, t); og.gain.exponentialRampToValueAtTime(.001, t + .045);
+  o.connect(og); og.connect(uit); o.start(t); o.stop(t + .05);
+  if (dreun) {
+    const d = c.createOscillator(), dg = c.createGain();
+    d.type = "sine"; d.frequency.setValueAtTime(95, t); d.frequency.exponentialRampToValueAtTime(45, t + .18);
+    dg.gain.setValueAtTime(.9 + spanning * .6, t); dg.gain.exponentialRampToValueAtTime(.001, t + .22);
+    d.connect(dg); dg.connect(uit); d.start(t); d.stop(t + .25);
+  }
 }
 function fluit(duur) {
   const c = geluid && audio(); if (!c) return;
   const t = c.currentTime, uit = c.createGain();
   uit.gain.setValueAtTime(0, t); uit.gain.linearRampToValueAtTime(.32, t + .03);
   uit.gain.setValueAtTime(.32, t + duur - .08); uit.gain.linearRampToValueAtTime(0, t + duur);
-  uit.connect(c.destination);
+  uit.connect(master(c));
   [2850, 3150].forEach((fr, k) => {
     const o = c.createOscillator(), lfo = c.createOscillator(), diep = c.createGain(), g = c.createGain();
     o.type = "sine"; o.frequency.value = fr; lfo.frequency.value = 26 + k * 3; diep.gain.value = 170;
@@ -298,8 +315,16 @@ function klokLus() {
     el.classList.toggle("pauze", gepauzeerd);
   }
   if (gepauzeerd) return;
-  if (sec !== laatsteSec && sec > 0 && laatsteSec !== null) tik(sec % 2 === 0, sec <= 5);
-  laatsteSec = sec;
+  // tikken: elke seconde, vanaf 10 s elke halve seconde, laatste 5 s vier keer per seconde
+  const kwart = Math.ceil(rest / 250);
+  if (laatsteSec !== null && kwart !== laatsteSec && rest > 0) {
+    const stap = rest > 10000 ? 4 : rest > 5000 ? 2 : 1;
+    if (kwart % stap === 0) {
+      const spanning = 1 - rest / (BEDENKTIJD * 1000);
+      tik(Math.floor(kwart / stap) % 2 === 0, spanning, kwart % 4 === 0);
+    }
+  }
+  laatsteSec = kwart;
   if (rest <= 0) { fluit(1.1); S.klok = null; laatsteSec = null; volgende(true); }
 }
 setInterval(klokLus, 100);
@@ -364,7 +389,7 @@ function renderLobby() {
   return `<section class="lobby">
     <div>
       <h1><span>Welkom bij</span>De Ardennen Quiz</h1>
-      <p class="sub">22 t/m 25 januari 2027. Negen huizen, drie rondes en maar één winnaar.</p>
+      <p class="sub">22 t/m 25 januari 2027. ${HUIZEN.length} huizen, drie rondes en maar één winnaar.</p>
       <p class="dim" style="font-size:1.15em">Scan de code met je telefoon, vul je naam in en stem mee. De beste huizen gaan door naar de finale.</p>
       <div class="spelers">${namen.length ? namen.map(n => `<span class="pill pop">${esc(n)}</span>`).join("") : `<span class="dim">Nog niemand binnen…</span>`}</div>
     </div>
@@ -438,7 +463,7 @@ function renderUitslag() {
   const max = Math.max(1, ...lijst.map(x => x.score));
   const eenheid = S.ronde === 1 ? "sterren" : "stemmen";
   return `<div class="kop"><h2><small>Uitslag ronde ${S.ronde}</small>${S.ronde === 3 ? "En de winnaar is…" : `Deze ${door} gaan door`}</h2><p class="dim">Totaal aantal ${eenheid}</p></div>
-  <div class="rijen${lijst.length > 5 ? " veel" : ""}">${lijst.map((x, i) => {
+  <div class="rijen${lijst.length > 5 ? " veel" : ""}" style="${lijst.length > 5 ? `grid-template-rows:repeat(${Math.ceil(lijst.length / 2)},auto)` : ""}">${lijst.map((x, i) => {
     const h = H[x.id], isDoor = i < door;
     return `<div class="rij verborgen ${isDoor ? "door" : "uit"}" data-w="${Math.round(x.score / max * 100)}">
       <div class="pos">${i + 1}</div>${img(h.fotos[0])}
