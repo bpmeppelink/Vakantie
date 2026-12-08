@@ -205,6 +205,14 @@ function prijsInfo(h) {
   if (!p) return null;
   return { totaal: euro(p.totaal), nachten: p.nachten, nachtTekst: p.nachten + " nachten", periode: p.periode, pp: euro(p.totaal / PERSONEN), nacht: euro(p.totaal / p.nachten), noot: p.noot || "", afwijkend: !!p.afwijkend };
 }
+// Standaard opmerkingen in ronde 1 (max 3 per huis, niet verplicht)
+const OPMERKINGEN = ["Te duur", "Te klein", "Liever 3 nachten", "Ziet er ongezellig uit", "Te ver rijden", "Mooie ligging", "Gezellige woonkamer", "Top prijs-kwaliteit", "Wellness top", "Geen open haard, jammer"];
+// Groot, opvallend prijslabel: totaal voor de hele woning + aantal nachten
+function prijsLabel(h) {
+  const p = prijsInfo(h);
+  if (!p) return `<span class="pl onbekend">Prijs onbekend</span>`;
+  return `<span class="pl"><b>${p.totaal}</b><i>voor</i><span class="nb n${p.nachten}">${p.nachten} nachten</span></span>`;
+}
 function nachtBadge(p, klein) {
   return `<span class="nb n${p.nachten}${klein ? " klein" : ""}">${p.nachten} nachten</span>`;
 }

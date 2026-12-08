@@ -7,7 +7,7 @@
 <title>Stem mee, Ardennen Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=23">
 <style>
 body { padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
@@ -73,13 +73,24 @@ label { font-weight: 700; display: grid; gap: 6px; }
 .prijsr { background: var(--panel); border-radius: 14px; padding: 12px 14px; text-align: center; display: grid; gap: 4px; }
 .prijsr b { font-family: Bungee, sans-serif; font-size: 26px; color: var(--geel); }
 .dknop { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left; background: var(--panel); color: var(--ink); border-radius: 18px; padding: 10px; min-height: 0; font-weight: 400; width: 100%; }
-.dknop .ft { position: relative; width: 120px; height: 90px; border-radius: 12px; overflow: hidden; background: var(--panel2); }
+.dknop .ft { position: relative; width: 120px; height: 104px; border-radius: 12px; overflow: hidden; background: var(--panel2); }
 .dknop .ft img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .dknop b { display: block; font-size: 19px; }
 .dknop small { color: var(--dim); display: block; }
 .dknop .geld { font-family: Bungee, sans-serif; color: var(--geel); font-size: 17px; }
 .dknop:active { box-shadow: inset 0 0 0 3px var(--geel); }
 .vsk { text-align: center; font-family: Bungee, sans-serif; color: var(--koraal); font-size: 26px; margin: -4px 0; }
+.pl { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; line-height: 1; margin-top: 4px; }
+.pl b { font-family: Bungee, sans-serif; color: var(--geel); font-size: 22px; font-weight: 400; }
+.pl i { font-style: normal; font-weight: 800; font-size: 14px; }
+.pl .nb { font-size: 14px; padding: 4px 9px; }
+.pl.onbekend { color: var(--dim); font-size: 14px; font-weight: 700; }
+.kw { position: relative; }
+.fotoknop { position: absolute; left: 14px; bottom: 12px; z-index: 2; min-height: 34px; padding: 0 12px; border-radius: 999px; background: rgba(5, 25, 18, .85); color: var(--ink); font-size: 13px; font-weight: 800; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.chips button { min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--panel); color: var(--ink); font-size: 15px; font-weight: 700; box-shadow: inset 0 0 0 2px var(--panel2); }
+.chips button.aan { background: var(--geel); color: #1b1300; box-shadow: none; }
+.chips button:disabled { opacity: .35; }
 .lbl { position: absolute; left: 28px; bottom: 10px; z-index: 2; background: rgba(5, 25, 18, .85); color: var(--ink); padding: 3px 10px; border-radius: 999px; font-weight: 800; font-size: 13px; }
 .swipe .hint { text-align: center; font-size: 13px; color: var(--dim); margin-top: 6px; }
 .strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: -4px -18px 0; padding: 0 18px 4px; }
@@ -94,8 +105,8 @@ label { font-weight: 700; display: grid; gap: 6px; }
 .sterren button.gekozen { box-shadow: inset 0 0 0 3px var(--geel); }
 .ok { background: var(--groen); color: #052016; font-weight: 800; padding: 10px 14px; border-radius: 12px; text-align: center; }
 .keuzes { display: grid; gap: 10px; }
-.keuze { display: grid; grid-template-columns: 96px minmax(0, 1fr) 36px; gap: 12px; align-items: center; background: var(--panel); border-radius: 16px; padding: 8px; text-align: left; color: var(--ink); min-height: 0; font-weight: 400; }
-.keuze .ft { position: relative; width: 96px; height: 72px; border-radius: 12px; overflow: hidden; background: var(--panel2); }
+.keuze { display: grid; grid-template-columns: 110px minmax(0, 1fr) 36px; width: 100%; gap: 12px; align-items: center; background: var(--panel); border-radius: 16px; padding: 8px; text-align: left; color: var(--ink); min-height: 0; font-weight: 400; }
+.keuze .ft { position: relative; width: 110px; height: 96px; border-radius: 12px; overflow: hidden; background: var(--panel2); }
 .keuze .ft img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .keuze b { display: block; font-size: 17px; }
 .keuze small { color: var(--dim); }
@@ -111,8 +122,8 @@ a { color: var(--geel); }
 <main id="m"><p class="dim">Laden…</p></main>
 
 <script src="lib/mqtt.min.js"></script>
-<script src="data.js?v=21"></script>
-<script src="net.js?v=21"></script>
+<script src="data.js?v=23"></script>
+<script src="net.js?v=23"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -198,6 +209,20 @@ function swipe(h, label) {
   </div>
   <div class="duim">${fotos.map((f, i) => `<button data-i="${i}" class="${i === 0 ? "actief" : ""}" aria-label="Foto ${i + 1}"><img src="${f.klein || f.src}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></button>`).join("")}</div>`;
 }
+function galerij(h) {
+  const fotos = h.fotos;
+  const d = document.createElement("div"); d.className = "lb";
+  d.innerHTML = `<div class="top"><span class="tel2"></span><b style="flex:1;text-align:center;padding:0 8px">${esc(h.naam)}</b><button>Sluiten</button></div><div class="baan2">${fotos.map((f, i) => `<div><img src="${f.src}" ${i > 1 ? 'loading="lazy"' : ""} referrerpolicy="no-referrer" onerror="if(this.dataset.f!=1&&'${f.alt || ""}'){this.dataset.f=1;this.src='${f.alt}'}else{this.parentNode.remove()}"></div>`).join("")}</div>`;
+  document.body.appendChild(d);
+  const b2 = d.querySelector(".baan2"), t2 = d.querySelector(".tel2");
+  const upd = () => { t2.textContent = (Math.round(b2.scrollLeft / Math.max(1, b2.clientWidth)) + 1) + " / " + b2.children.length; };
+  requestAnimationFrame(upd);
+  b2.addEventListener("scroll", () => requestAnimationFrame(upd), { passive: true });
+  d.querySelector("button").onclick = () => d.remove();
+}
+function koppelFotoknoppen(m) {
+  m.querySelectorAll(".fotoknop").forEach(b => b.onclick = e => { e.stopPropagation(); if (H[b.dataset.h]) galerij(H[b.dataset.h]); });
+}
 function lightbox(baan, start) {
   const bronnen = [...baan.querySelectorAll("img")].map(i => i.currentSrc || i.src);
   const d = document.createElement("div"); d.className = "lb";
@@ -255,7 +280,15 @@ function teamStatus() {
   const g = new Set(st.gestemd || []), sp = Object.entries(st.spelers || {});
   return `<div class="team">${sp.map(([p, n]) => `<span class="pill ${g.has(p) ? "ja" : "nee"}">${esc(n)}${g.has(p) ? "" : " denkt na…"}</span>`).join("")}</div>`;
 }
+let laatsteScherm = "";
 function render() {
+  const sleutelScherm = st ? [st.fase, st.huis, st.ronde, st.duel && st.duel.idx].join("|") : "";
+  const y = window.scrollY, zelfde = sleutelScherm === laatsteScherm;
+  laatsteScherm = sleutelScherm;
+  renderInner();
+  if (zelfde && y) requestAnimationFrame(() => window.scrollTo(0, y));
+}
+function renderInner() {
   kop();
   const m = $("#m"), R = RONDES[(st.ronde || 1) - 1];
   if (st.fase === "lobby") {
@@ -279,10 +312,20 @@ function render() {
         <div><h2>${esc(h.naam)}</h2><div class="dim">${esc(h.plaats)}</div></div>
         <div class="score">${[1, 2, 3, 4, 5].map(n => `<span class="${n <= mijnS ? "aan" : ""}">${STER}</span>`).join("")}</div>
         <div class="hl">${esc(LABELS[mijnS - 1])}</div>
+        <div style="background:var(--panel);border-radius:16px;padding:12px;display:grid;gap:10px"><b>Nog een opmerking? <span class="dim" style="font-weight:600">Max 3, mag ook niet</span></b>
+          <div class="chips">${OPMERKINGEN.map((t, i) => { const aan = ((mijn.opm || {})[h.id] || []).includes(i); const vol = ((mijn.opm || {})[h.id] || []).length >= 3; return `<button data-i="${i}" class="${aan ? "aan" : ""}" ${!aan && vol ? "disabled" : ""}>${esc(t)}</button>`; }).join("")}</div></div>
         <p style="margin:0;font-weight:700">${g} van ${tot} hebben gestemd</p>
         ${teamStatus()}
         <p class="dim" style="margin:0">${g >= tot ? "Iedereen is er. Wacht op het volgende huis." : "Als de klok op 0 staat, krijgen jullie samen het volgende huis."}</p>
       </div>`;
+      m.querySelectorAll(".chips button").forEach(b => b.onclick = () => {
+        const i = +b.dataset.i; mijn.opm = mijn.opm || {};
+        let l = mijn.opm[h.id] || [];
+        l = l.includes(i) ? l.filter(x => x !== i) : l.length < 3 ? l.concat(i) : l;
+        mijn.opm[h.id] = l; bewaarMijn();
+        net.stuur("stem", { pid, spel, ronde: 1, huis: h.id, opm: l });
+        render();
+      });
       return;
     }
     m.innerHTML = `<div class="blok">
@@ -292,7 +335,7 @@ function render() {
       <div class="hl">${esc(h.highlight)}</div>
       <div class="sterren">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="${n <= mijnS ? "aan" : ""} ${n === mijnS ? "gekozen" : ""}" aria-label="${n} sterren">${STER}<span>${LABELS[n - 1]}</span></button>`).join("")}</div>
       <p class="dim" style="margin:0;text-align:center">Hoeveel sterren geef jij dit huis? Eén tik is definitief.</p>
-      ${prijsInfo(h) ? `<div class="prijsr"><div><b>${prijsInfo(h).totaal}</b> voor ${nachtBadge(prijsInfo(h))}</div><small class="dim">Hele woning, ${esc(prijsInfo(h).periode)}</small>${prijsInfo(h).afwijkend ? `<small style="color:var(--koraal);font-weight:800">Andere datum! ${esc(prijsInfo(h).noot)}</small>` : ""}</div>` : `<div class="dim" style="text-align:center">Prijs nog niet bekend</div>`}
+      ${prijsInfo(h) ? `<div class="prijsr"><div>${prijsLabel(h).replace('class="pl"', 'class="pl" style="font-size:1.2em"')}</div><small class="dim">Hele woning, ${esc(prijsInfo(h).periode)}</small>${prijsInfo(h).afwijkend ? `<small style="color:var(--koraal);font-weight:800">Andere datum! ${esc(prijsInfo(h).noot)}</small>` : ""}</div>` : `<div class="dim" style="text-align:center">Prijs nog niet bekend</div>`}
       <div class="dim" style="text-align:center;font-size:14px">Vrijstaand: ${esc(h.vrijstaand === "?" ? "staat niet op de site" : h.vrijstaand)}</div>
       <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap"><a href="${h.url}" target="_blank" rel="noopener">Meer foto's</a><a href="${kaartLink(h)}" target="_blank" rel="noopener">Op de kaart</a></div>
     </div>`;
@@ -316,7 +359,7 @@ function render() {
         <div class="vlag pop">${binnen ? "Ingediend!" : "Versturen…"}</div>
         <p class="hl" style="margin:0">${max === 1 ? "Jouw winnaar" : "Jouw favorieten"}</p>
         <div class="keuzes">${mijn[st.ronde].filter(id => H[id]).map((id, i) => { const h = H[id];
-          return `<div class="keuze aan"><span class="ft">${img(h.fotos[0])}</span><span><b>${esc(h.naam)}</b><small>${esc(h.plaats)}</small></span><span class="vink">${i + 1}</span></div>`; }).join("")}</div>
+          return `<div class="keuze aan"><span class="ft">${img(h.fotos[0])}</span><span><b>${esc(h.naam)}</b><small>${esc(h.plaats)}</small>${prijsLabel(h)}</span><span class="vink">${i + 1}</span></div>`; }).join("")}</div>
         <p style="margin:0;font-weight:700">${g} van ${tot} hebben gestemd</p>
         ${teamStatus()}
         <p class="dim" style="margin:0">Kijk naar de tv voor de uitslag.</p>
@@ -327,9 +370,10 @@ function render() {
       m.innerHTML = `<div class="blok">
         <div><h2>${esc(R.titel)}</h2><p class="hl" style="margin:.3em 0 0">${max === 1 ? "Kies je winnaar" : `Kies je ${max} favorieten`}</p></div>
         <div class="keuzes">${st.ids.map(id => { const h = H[id]; const aan = keuze.includes(id);
-          return `<button class="keuze ${aan ? "aan" : ""}" data-id="${id}"><span class="ft">${img(h.fotos[0])}</span><span><b>${esc(h.naam)}</b><small>${esc(h.plaats)}${prijsInfo(h) ? ", " + prijsInfo(h).totaal : ""}</small>${prijsInfo(h) ? nachtBadge(prijsInfo(h), true) : ""}</span><span class="vink">${aan ? keuze.indexOf(id) + 1 : ""}</span></button>`; }).join("")}</div>
+          return `<div class="kw"><button class="keuze ${aan ? "aan" : ""}" data-id="${id}"><span class="ft">${img(h.fotos[0])}</span><span><b>${esc(h.naam)}</b><small>${esc(h.plaats)}</small>${prijsLabel(h)}</span><span class="vink">${aan ? keuze.indexOf(id) + 1 : ""}</span></button><button class="fotoknop" data-h="${id}">Foto's</button></div>`; }).join("")}</div>
         <button class="groot" id="stuur" ${keuze.length === max ? "" : "disabled"}>${keuze.length === max ? "Stem definitief!" : `Nog ${max - keuze.length} kiezen`}</button>
       </div>`;
+      koppelFotoknoppen(m);
       m.querySelectorAll(".keuze").forEach(bt => bt.onclick = () => {
         const id = bt.dataset.id;
         if (keuze.includes(id)) keuze = keuze.filter(x => x !== id);
@@ -349,7 +393,7 @@ function render() {
   } else if (st.fase === "duel" && st.duel) {
     const d = st.duel, mijnK = mijn["d" + d.idx];
     const g = (st.gestemd || []).length, tot = Object.keys(st.spelers || {}).length;
-    const knop = id => { const h = H[id], p = prijsInfo(h); return `<button class="dknop" data-id="${id}"><span class="ft">${img(h.fotos[0])}</span><span><b>${esc(h.naam)}</b><small>${esc(h.plaats)}</small>${p ? `<span class="geld">${p.totaal}</span> ${nachtBadge(p, true)}` : ""}<small>${h.haard.startsWith("Ja") ? "Open haard" : ""}</small></span></button>`; };
+    const knop = id => { const h = H[id]; return `<div class="kw"><button class="dknop" data-id="${id}"><span class="ft">${img(h.fotos[0])}</span><span><b>${esc(h.naam)}</b><small>${esc(h.plaats)}${h.haard.startsWith("Ja") ? ", open haard" : ""}</small>${prijsLabel(h)}</span></button><button class="fotoknop" data-h="${id}">Foto's</button></div>`; };
     if (mijnK && H[mijnK]) {
       m.innerHTML = `<div class="binnen">
         ${klok ? `<div class="klokbalk" id="kb"><div class="spoor"><i></i></div><span></span></div>` : ""}
@@ -366,6 +410,7 @@ function render() {
       ${knop(d.a)}<div class="vsk">VS</div>${knop(d.b)}
       <p class="dim" style="margin:0;text-align:center;font-size:14px">De verliezer wordt op de tv neergeknald.</p>
     </div>`;
+    koppelFotoknoppen(m);
     m.querySelectorAll(".dknop").forEach(bt => bt.onclick = () => {
       if (mijn["d" + d.idx]) return;
       mijn["d" + d.idx] = bt.dataset.id; bewaarMijn();
@@ -389,7 +434,7 @@ function render() {
   } else if (st.fase === "winnaar" && H[st.winnaar]) {
     const h = H[st.winnaar];
     m.innerHTML = `<div class="blok"><div class="groot-tekst pop" style="font-family:Bungee;font-size:22px;color:var(--geel)">De winnaar is</div>
-      ${swipe(h, "")}<h1>${esc(h.naam)}</h1><div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>
+      ${swipe(h, "")}<h1>${esc(h.naam)}</h1>${prijsLabel(h)}<div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>
       <div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border-radius:16px;padding:10px"><img src="img/manfred.jpg" alt="Manfred" style="width:96px;border-radius:12px;display:block"><div><b>„Viel Spaß, meine Herren!”</b><div class="dim">Manfred geeft zijn zegen.</div></div></div>
       <a class="groot" href="${h.url}" target="_blank" rel="noopener" style="display:grid;place-items:center;min-height:58px;border-radius:999px;background:var(--geel);color:#1b1300;font-weight:800;text-decoration:none">Direct boeken op de site</a></div>`;
     koppelSwipe(m);

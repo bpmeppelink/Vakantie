@@ -6,7 +6,7 @@
 <title>De Ardennen Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=23">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -104,8 +104,28 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .schema .rij2.uit { opacity: .45; filter: grayscale(1); }
 .schema .rij2.uit b { text-decoration: line-through; text-decoration-color: #ff2a2a; text-decoration-thickness: 3px; }
 .schema .rij2.door { box-shadow: inset 0 0 0 3px var(--groen); }
-.meta { font-size: .8em; color: var(--dim); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-weight: 700; }
+.meta { font-size: .8em; color: var(--dim); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-weight: 700; }
+.meta .pl { font-size: 1.15em; }
+.meta .haard { font-size: 1.05em; color: var(--ink); }
+.rijen.veel .rij { align-items: start; padding-block: 6px; gap: 12px; }
+.rijen.veel .rij img { width: 4.6em; height: 3.2em; }
+.rijen.veel .rij .nm { font-size: 1.15em; }
+.rijen.veel .rij .pos, .rijen.veel .rij .sc { font-size: 1.5em; align-self: center; }
+.rij .opm { flex-wrap: nowrap; overflow: hidden; margin-top: 4px; }
+.rij .meta { margin-top: 4px; }
+.rijen.veel { gap: 8px; }
+.kop.klein { margin-bottom: .8vw; }
+.kop.klein h2 { font-size: clamp(26px, 2.6vw, 52px); }
+.rij .bar { height: 8px; margin-top: 6px; }
 .meta .geld { color: var(--geel); font-family: Bungee; font-size: 1.15em; }
+.pl { display: inline-flex; align-items: center; gap: .45em; flex-wrap: wrap; font-size: 1.35em; line-height: 1; }
+.pl b { font-family: Bungee, sans-serif; color: var(--geel); font-size: 1.35em; font-weight: 400; }
+.pl i { font-style: normal; font-weight: 800; color: var(--ink); }
+.pl .nb { font-size: .9em; padding: 6px 12px; }
+.pl.onbekend { color: var(--dim); font-size: 1em; font-weight: 700; }
+.opm { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.opm span { background: rgba(255, 107, 74, .16); color: #ffb4a2; border: 1px solid rgba(255, 107, 74, .45); padding: 2px 10px; border-radius: 999px; font-weight: 800; font-size: .78em; white-space: nowrap; }
+.opm span.plus { background: rgba(70, 211, 154, .14); color: #9cf0cc; border-color: rgba(70, 211, 154, .45); }
 .prijsblok { grid-column: span 2; background: var(--panel2); }
 .prijsblok .pr { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 2px 0 4px; }
 .prijsblok .pr b { font-family: Bungee, sans-serif; font-size: 1.9em; color: var(--geel); line-height: 1; }
@@ -214,15 +234,15 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=21"></script>
-<script src="net.js?v=21"></script>
+<script src="data.js?v=23"></script>
+<script src="net.js?v=23"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
 const OPSLAG = "aq-host-v1";
 const BEDENKTIJD = 60; // seconden per huis in ronde 1
 const INTROTIJD = 6;   // seconden aftellen voor elke ronde
-const DUELTIJD = 15;   // seconden per duel
+const DUELTIJD = 20;   // seconden per duel
 const DUELPAUZE = 9;   // seconden uitslag van een duel, daarna vanzelf verder
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 const H = Object.fromEntries(HUIZEN.map(h => [h.id, h]));
@@ -245,6 +265,16 @@ const joinUrl = () => new URL("stem.html?c=" + S.code + "&s=" + S.spel + (S.b ? 
 
 // ---------- scores ----------
 function huidigHuis() { return S.fase === "huis" ? S.ids[S.idx] : null; }
+const POSITIEF = new Set([5, 6, 7, 8]);
+function topOpm(id, n) {
+  const tel = {}, per = (S.opm || {})[id] || {};
+  for (const p in per) (per[p] || []).forEach(i => { tel[i] = (tel[i] || 0) + 1; });
+  return Object.entries(tel).sort((a, b) => b[1] - a[1]).slice(0, n || 3).map(([i, c]) => ({ i: +i, t: OPMERKINGEN[i], c }));
+}
+function opmHtml(id, n) {
+  const l = topOpm(id, n); if (!l.length) return "";
+  return `<div class="opm">${l.map(o => `<span class="${POSITIEF.has(o.i) ? "plus" : ""}">${esc(o.t)} ${o.c}×</span>`).join("")}</div>`;
+}
 function duelStemmen() { const st = S.stemmen[2] = S.stemmen[2] || {}; return st[S.duelIdx] = st[S.duelIdx] || {}; }
 function huidigDuel() { return S.duels && S.duels[S.duelIdx] ? S.duels[S.duelIdx] : null; }
 function klaarLijst() { return Object.keys((S.klaar || {})[S.ronde] || {}); }
@@ -296,6 +326,13 @@ function bericht(soort, d) {
   }
   if (soort === "stem") {
     if (!S.spelers[pid] || d.ronde !== S.ronde || d.spel !== S.spel) return;
+    if (Array.isArray(d.opm)) {
+      if (S.ronde !== 1 || S.fase !== "huis" || !S.ids.includes(d.huis)) return;
+      const l = [...new Set(d.opm.map(Number).filter(i => i >= 0 && i < OPMERKINGEN.length))].slice(0, 3);
+      S.opm = S.opm || {}; S.opm[d.huis] = S.opm[d.huis] || {}; S.opm[d.huis][pid] = l;
+      bewaar();
+      return;
+    }
     if (d.klaar) {
       if (S.fase !== "uitslag" || S.ronde >= 3) return;
       S.klaar = S.klaar || {}; S.klaar[S.ronde] = S.klaar[S.ronde] || {};
@@ -543,7 +580,7 @@ function prijsFeiten(h) {
   const p = prijsInfo(h);
   if (!p) return `<div class="feit onb breed"><span>Prijs</span><b>Nog opzoeken</b></div>`;
   return `<div class="feit prijsblok"><span>Totaalprijs woning, ${esc(p.periode)}</span>
-    <div class="pr"><b>${p.totaal}</b><span style="font-weight:800;font-size:1.2em">voor</span>${nachtBadge(p)}</div>
+    <div class="pr" style="font-size:1.15em">${prijsLabel(h)}</div>
     ${p.noot ? `<span class="${p.afwijkend ? "let" : ""}" style="display:block;margin-top:4px">${esc(p.noot)}</span>` : ""}</div>`;
 }
 let carrousel = null;
@@ -622,7 +659,7 @@ function renderStem() {
     return `<article class="kaart pop" style="animation-delay:${i * .12}s">
       <div class="ft">${img(h.fotos[0])}<span class="nummer">${h.nr}</span></div>
       <div class="tx"><h3>${esc(h.naam)}</h3><div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>
-      <div class="mini"><span class="pill">${esc(h.personen)} pers.</span>${h.slaapkamers !== "?" ? `<span class="pill">${esc(h.slaapkamers.split(",")[0])} slaapk.</span>` : ""}${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}${h.vrijstaand.startsWith("Ja") ? `<span class="pill">Vrijstaand</span>` : ""}${prijsInfo(h) ? `<span class="pill" style="background:var(--geel);color:#1b1300">${prijsInfo(h).totaal}</span>${nachtBadge(prijsInfo(h), true)}` : ""}</div></div>
+      <div class="mini"><span class="pill">${esc(h.personen)} pers.</span>${h.slaapkamers !== "?" ? `<span class="pill">${esc(h.slaapkamers.split(",")[0])} slaapk.</span>` : ""}${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}${h.vrijstaand.startsWith("Ja") ? `<span class="pill">Vrijstaand</span>` : ""}</div><div style="margin-top:6px">${prijsLabel(h)}</div>${opmHtml(id, 3)}</div>
     </article>`;
   }).join("")}</div>`;
 }
@@ -631,13 +668,13 @@ function renderUitslag() {
   const lijst = S.uitslag[S.ronde] || [], door = RONDES[S.ronde - 1].door;
   const max = Math.max(1, ...lijst.map(x => x.score));
   const eenheid = S.ronde === 1 ? "sterren" : "stemmen";
-  return `<div class="kop"><h2><small>Uitslag ronde ${S.ronde}</small>${S.ronde === 3 ? "En de winnaar is…" : `Deze ${door} gaan door`}</h2><p class="dim">Totaal aantal ${eenheid}</p></div>
+  return `<div class="kop${lijst.length > 5 ? " klein" : ""}"><h2><small>Uitslag ronde ${S.ronde}</small>${S.ronde === 3 ? "En de winnaar is…" : `Deze ${door} gaan door`}</h2><p class="dim">Totaal aantal ${eenheid}</p></div>
   <div class="rijen${lijst.length > 5 ? " veel" : ""}" style="${lijst.length > 5 ? `grid-template-rows:repeat(${Math.ceil(lijst.length / 2)},auto)` : ""}">${lijst.map((x, i) => {
     const h = H[x.id], isDoor = i < door;
     return `<div class="rij verborgen ${isDoor ? "door" : "uit"}" data-w="${Math.round(x.score / max * 100)}">
       <div class="pos">${i + 1}</div>${img(h.fotos[0])}
       <div><div class="nm">${esc(h.naam)}<span class="tag">${S.ronde === 3 ? (i === 0 ? "Winnaar" : "Net niet") : isDoor ? "Door" : "Eruit"}</span></div><div class="bar"><i></i></div>
-      <div class="meta">${prijsInfo(h) ? `<span class="geld">${prijsInfo(h).totaal}</span><span>voor</span>${nachtBadge(prijsInfo(h), true)}` : `<span>Prijs onbekend</span>`}<span>${h.haard.startsWith("Ja") ? "Open haard" : h.haard === "?" ? "Open haard onbekend" : "Geen open haard"}</span></div></div>
+      <div class="meta">${prijsLabel(h)}<span class="haard">${h.haard.startsWith("Ja") ? "Open haard" : h.haard === "?" ? "Open haard onbekend" : "Geen open haard"}</span></div>${S.ronde === 1 ? opmHtml(x.id, 2) : ""}</div>
       <div class="sc">${x.score}</div></div>`;
   }).join("")}</div>`;
 }
@@ -647,7 +684,7 @@ function renderWinnaar() {
     <div class="tx"><small class="pop">De winnaar is</small><h1 class="pop" style="animation-delay:.3s">${esc(h.naam)}</h1>
     <div class="hl" style="font-size:1.6em;font-weight:800">${esc(h.highlight)}</div>
     <div class="stats"><span class="pill">${esc(h.plaats)}</span><span class="pill">${esc(h.personen)} personen</span>${h.slaapkamers !== "?" ? `<span class="pill">${esc(h.slaapkamers)} slaapkamers</span>` : ""}${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}</div>
-    <p style="font-size:1.3em">${prijsInfo(h) ? `${prijsInfo(h).totaal} ${nachtBadge(prijsInfo(h), true)} <br>voor de hele woning, ${esc(prijsInfo(h).periode)}.` : ""}</p>
+    <div style="font-size:1.6em">${prijsLabel(h)}</div><p style="margin:0;font-size:1.1em">${prijsInfo(h) ? `Totaal voor de hele woning, ${esc(prijsInfo(h).periode)}.` : ""}</p>${opmHtml(h.id, 4)}
     <p><a class="boek" href="${h.url}" target="_blank" rel="noopener">Direct boeken op de site</a></p>
     <p class="dim" style="margin:0;word-break:break-all;font-size:.85em">${esc(h.url.replace(/^https?:\/\//, "").split("?")[0])}</p></div>
     <div class="manfred"><div class="ballon">${esc(h.naam)} hat meinen Segen. Viel Spaß, meine Herren!<small>Manfred</small></div><img src="img/manfred.jpg" alt="Manfred steekt zijn duim op"></div>
@@ -661,7 +698,7 @@ function duelKaart(id, kant, res) {
     <div class="dft">${img(h.fotos[0])}<span class="rank">Nr. ${rangVan(id)} uit ronde 1</span><div class="rood"></div>${res ? `<div class="telling">${tel}</div>` : ""}</div>
     <div class="stempel">${res && res.w === id ? "Door!" : "Eruit!"}</div>
     <div class="tx"><h3>${esc(h.naam)}</h3><div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>
-      <div class="mini">${p ? `<span class="prijsr">${p.totaal}</span>${nachtBadge(p, true)}` : `<span class="pill">Prijs onbekend</span>`}</div>
+      <div class="mini" style="font-size:1.15em">${prijsLabel(h)}</div>${opmHtml(id, 3)}
       <div class="mini"><span class="pill">${esc(h.personen)} pers.</span>${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}${h.vrijstaand.startsWith("Ja") ? `<span class="pill">Vrijstaand</span>` : ""}${h.extras.filter(x => !/haard/i.test(x)).slice(0, 2).map(x => `<span class="pill">${esc(x)}</span>`).join("")}</div>
     </div></article>`;
 }
@@ -674,7 +711,7 @@ function renderDuel() {
   ${duelKaart(b, "b", res)}</div>`;
 }
 function renderSchema() {
-  const rij = (id, sc, kl) => { const h = H[id], p = prijsInfo(h); return `<div class="rij2 ${kl}">${img(h.fotos[0])}<div><b>${esc(h.naam)}</b><div class="meta">${p ? `<span class="geld">${p.totaal}</span>${nachtBadge(p, true)}` : ""}</div></div><span class="sc">${sc}</span></div>`; };
+  const rij = (id, sc, kl) => { const h = H[id], p = prijsInfo(h); return `<div class="rij2 ${kl}">${img(h.fotos[0])}<div><b>${esc(h.naam)}</b><div class="meta">${prijsLabel(h)}</div></div><span class="sc">${sc}</span></div>`; };
   return `<div class="kop"><h2><small>Uitslag ronde 2</small>Deze 3 gaan naar de finale</h2><p class="dim">Stemmen per duel</p></div>
   <div class="schema">
     <div class="vak pop"><h3>Direct door</h3>${rij(S.bye, "Nr. 1", "door")}<p class="dim" style="margin:0">Hoogste score in ronde 1, dus meteen naar de finale.</p></div>
