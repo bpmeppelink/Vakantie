@@ -4,20 +4,23 @@ const AR = "https://images.ardenneresidences.com/";
 const AE = "https://www.ardennes-etape.be/vakantiehuizen-ardennen/";
 
 function arFotos(slug) {
-  // hoofdfoto groot, daarna de rest (eerst groot proberen, anders klein)
-  return [1, 2, 3].map(n => {
-    const f = slug + "-0" + n + ".jpg";
-    return { src: AR + "highlight/" + f, alt: AR + "thumbnails/" + f };
-  });
+  // hoofdfoto's 1 t/m 3 staan op de site; 4 t/m 16 proberen we, wat niet bestaat verdwijnt vanzelf
+  const out = [];
+  for (let n = 1; n <= 16; n++) {
+    const f = slug + "-" + String(n).padStart(2, "0") + ".jpg";
+    out.push({ src: AR + "highlight/" + f, alt: AR + "thumbnails/" + f, klein: AR + "thumbnails/" + f, gok: n > 3 });
+  }
+  return out;
 }
 function vaFotos(pad, files) {
   return files.map(f => ({
     src: VA + pad + "/afbeeldingen/1920x1080xfit@70/" + f,
-    alt: VA + pad + "/afbeeldingen/600x400xcover@70@@/" + f
+    alt: VA + pad + "/afbeeldingen/600x400xcover@70@@/" + f,
+    klein: VA + pad + "/afbeeldingen/600x400xcover@70@@/" + f
   }));
 }
 function aeFotos(pad, files) {
-  return files.map(f => ({ src: AE + pad + "/" + f, alt: "" }));
+  return files.map(f => ({ src: AE + pad + "/" + f, alt: "", klein: AE + pad + "/" + f }));
 }
 
 const HUIZEN = [
@@ -63,7 +66,7 @@ const HUIZEN = [
     feit: "Gerenoveerd huis met houten balken. Volgens gasten zitten er goede restaurants op loopafstand.",
     prijs: "",
     url: "https://www.villa-ardennen.nl/vakantiehuis/gesves-53402",
-    fotos: vaFotos("vakantiewoning/7426", ["ca63b1b6-63cc-499d-8de7-716885bae070.jpg", "IMG_0037.jpg", "IMG_0159.jpg", "IMG_0071.jpg", "IMG_9974.jpg", "IMG_0016.jpg"])
+    fotos: vaFotos("vakantiewoning/7426", ["ca63b1b6-63cc-499d-8de7-716885bae070", "IMG_0037", "IMG_0159", "IMG_0071", "IMG_9974", "IMG_0016", "IMG_0051", "IMG_0052", "IMG_0063", "IMG_0067", "IMG_0069", "IMG_0114", "IMG_0118", "IMG_0151", "IMG_0154", "IMG_0158", "IMG_0033", "IMG_0017", "IMG_0089", "IMG_0077", "IMG_0078", "IMG_0027", "IMG_0160", "IMG_0022", "IMG_0107", "IMG_0102", "IMG_0143", "IMG_0147", "IMG_0141", "IMG_0043", "IMG_0057", "IMG_0138", "IMG_0124", "IMG_0121", "IMG_0070", "IMG_0072", "IMG_0105", "IMG_0111", "IMG_0119", "IMG_0003", "IMG_0001", "IMG_0002"].map(f => f + ".jpg"))
   },
   {
     id: "sophie", nr: 5, naam: "Sophie", plaats: "Coo (Stavelot)",
@@ -74,7 +77,7 @@ const HUIZEN = [
     feit: "Om de hoek van de watervallen van Coo. Beddengoed zelf meenemen.",
     prijs: "",
     url: "https://www.villa-ardennen.nl/vakantiehuis/trois-ponts-49801",
-    fotos: vaFotos("vakantiehuis/803", ["_MG_3653.jpg", "_MG_3696.jpg", "_MG_3652.jpg", "_MG_3590.jpg", "_MG_3689.jpg", "_MG_3579.jpg"])
+    fotos: vaFotos("vakantiehuis/803", ["3653", "3696", "3652", "3590", "3689", "3579", "3580", "3584", "3596", "3598", "3601", "3608", "3611", "3613", "3617", "3619", "3621", "3624", "3626", "3628", "3631", "3637", "3643", "3644", "3649", "3656", "3666", "3671", "3674", "3683", "3686", "3687", "3691", "3692", "3699", "3700"].map(f => "_MG_" + f + ".jpg"))
   },
   {
     id: "rotskam", nr: 6, naam: "Op de Rotskam", plaats: "Barvaux (Durbuy)",
@@ -85,7 +88,7 @@ const HUIZEN = [
     feit: "Zes toiletten, dus nooit meer wachten. De golfbaan van Durbuy ligt op 1 km.",
     prijs: "",
     url: "https://www.villa-ardennen.nl/vakantiehuis/barvaux-69403",
-    fotos: vaFotos("vakantiewoning/789", ["VillaArdennen_WingmanAgency_EviBoonen_V1_Gecomprimeerd-200.jpg", "VillaArdennen_WingmanAgency_EviBoonen_V1_Gecomprimeerd-214.jpg", "VillaArdennen_WingmanAgency_EviBoonen_V1_Gecomprimeerd-211.jpg", "VillaArdennen_WingmanAgency_EviBoonen_V1_Gecomprimeerd-182.jpg", "VillaArdennen_WingmanAgency_EviBoonen_V1_Gecomprimeerd-208.jpg", "VillaArdennen_WingmanAgency_EviBoonen_V1_Gecomprimeerd-189.jpg"])
+    fotos: vaFotos("vakantiewoning/789", ["200", "214", "211", "182", "208", "189", "193", "ar4small", "190", "191", "192", "194", "195", "196", "197", "198", "199", "ar47", "213", "183", "184", "185", "186", "170", "171", "172", "173", "175", "176", "177", "178", "179", "180", "181", "187", "188", "212", "202", "203", "204", "205", "206", "207", "209"].map(f => (f.startsWith("ar") ? f : "VillaArdennen_WingmanAgency_EviBoonen_V1_Gecomprimeerd-" + f) + ".jpg"))
   },
   {
     id: "maredsous", nr: 7, naam: "Villa Maredsous", plaats: "Vallée de la Molignée",
@@ -96,7 +99,7 @@ const HUIZEN = [
     feit: "De Abdij van Maredsous, bekend van het bier, ligt om de hoek.",
     prijs: "",
     url: "https://www.villa-ardennen.nl/vakantiehuis/maredsous55371",
-    fotos: vaFotos("vakantiewoning/808", ["VillaArdennen(Dag3Villa2)_WingmanAgency_SenneLories_V1-2.jpg", "VillaArdennen(Dag3Villa2)_WingmanAgency_SenneLories_V1-25.jpg", "VillaArdennen(Dag3Villa2)_WingmanAgency_SenneLories_V1-29.jpg", "VillaArdennen(Dag3Villa2)_WingmanAgency_SenneLories_V1-4.jpg", "VillaArdennen(Dag3Villa2)_WingmanAgency_SenneLories_V1-30.jpg", "VillaArdennen(Dag3Villa2)_WingmanAgency_SenneLories_V1-31.jpg"])
+    fotos: vaFotos("vakantiewoning/808", ["2", "25", "29", "4", "30", "31", "32", "26", "28", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "27", "36", "35", "33", "34", "1", "5", "3"].map(f => "VillaArdennen(Dag3Villa2)_WingmanAgency_SenneLories_V1-" + f + ".jpg"))
   },
   {
     id: "vresse", nr: 8, naam: "Luxe villa Chairière", plaats: "Vresse-sur-Semois",
@@ -133,6 +136,17 @@ const RONDES = [
 const BROKERS = ["wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
 const TOPIC = code => "ardennenquiz-bpm/v1/" + code;
 
+// Kies k foto's verspreid over de hele galerij (daar zitten alle ruimtes tussen)
+function verspreid(fotos, k) {
+  if (fotos.length <= k) return fotos.slice();
+  const echte = fotos.filter(f => !f.gok), gok = fotos.filter(f => f.gok);
+  if (echte.length < k && gok.length) return echte.concat(gok).slice(0, k);
+  return Array.from({ length: k }, (_, i) => fotos[Math.round(i * (fotos.length - 1) / (k - 1))]);
+}
+function tegel(f) {
+  const k = f.klein || f.src;
+  return `<img src="${k}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">`;
+}
 function img(f, cls) {
   const alt = f.alt ? ` onerror="if(this.dataset.f!=1){this.dataset.f=1;this.src='${f.alt}'}else{this.classList.add('weg')}"` : ` onerror="this.classList.add('weg')"`;
   return `<img class="${cls || ""}" src="${f.src}" loading="lazy" referrerpolicy="no-referrer"${alt}>`;

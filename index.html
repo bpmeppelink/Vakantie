@@ -38,17 +38,24 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .intro p { font-size: 1.6em; margin: 0; }
 
 /* huis */
-.huis { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 2.2vw; min-height: calc(100vh - 170px); }
-.fotos { position: relative; display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; min-height: 60vh; }
-.fotos .hoofd { grid-row: span 2; position: relative; overflow: hidden; border-radius: var(--r); background: var(--panel); }
-.fotos .hoofd img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s; }
-.fotos .hoofd img.zicht { opacity: 1; }
-.fotos .klein { border-radius: var(--r); overflow: hidden; background: var(--panel); position: relative; }
-.fotos .klein img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.fotos .kaart-tv iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.fotos .kaart-tv span { position: absolute; left: 10px; bottom: 10px; z-index: 2; background: var(--bg); padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: .8em; }
+.huis { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 2vw; min-height: calc(100vh - 170px); }
+.collage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: calc((100vh - 230px) / 4); grid-auto-flow: dense; gap: 10px; }
+.collage > div { position: relative; overflow: hidden; border-radius: 14px; background: var(--panel); }
+.collage > div img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.collage .hoofd { grid-column: span 2; grid-row: span 2; }
+.collage .hoofd img { opacity: 0; transition: opacity 1s; }
+.collage .hoofd img.zicht { opacity: 1; }
+.collage .kaart-tv { grid-column: span 2; }
+.collage .kaart-tv iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.collage .kaart-tv span { position: absolute; left: 10px; bottom: 10px; z-index: 2; background: var(--bg); padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: .8em; }
+.collage .nummer { position: absolute; top: 14px; left: 14px; z-index: 2; font-family: Bungee; font-size: 1.2em; background: var(--geel); color: #1b1300; padding: 6px 16px; border-radius: 999px; }
+.collage .teller { position: absolute; right: 12px; bottom: 12px; z-index: 2; background: rgba(5, 25, 18, .85); padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: .85em; }
 .feit.geld b { color: var(--geel); }
-.fotos .nummer { position: absolute; top: 18px; left: 18px; z-index: 2; font-family: Bungee; font-size: 1.3em; background: var(--geel); color: #1b1300; padding: 8px 18px; border-radius: 999px; }
+.album { position: fixed; inset: 0; z-index: 20; background: rgba(5, 22, 16, .97); overflow-y: auto; padding: 3vw 3vw 120px; }
+.album h2 { font-size: clamp(28px, 3vw, 60px); margin-bottom: .6em; }
+.album .raster { columns: 4 260px; column-gap: 12px; }
+.album .raster div { break-inside: avoid; margin-bottom: 12px; border-radius: 12px; overflow: hidden; background: var(--panel); }
+.album .raster img { display: block; width: 100%; height: auto; }
 .info { display: flex; flex-direction: column; gap: .9em; }
 .info .plaats { font-weight: 800; color: var(--dim); text-transform: none; font-size: 1.1em; }
 .info h2 { font-size: clamp(34px, 3.6vw, 80px); }
@@ -113,6 +120,7 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 
 @media (max-width: 900px) {
   .lobby, .huis { grid-template-columns: 1fr; }
+  .collage { grid-auto-rows: 22vw; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rij { grid-template-columns: 3em 5em minmax(0, 1fr) 3.5em; }
   .rij img { width: 5em; height: 3.4em; }
@@ -243,8 +251,10 @@ function opnieuw() {
 }
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT") return;
-  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); volgende(); }
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); if (document.querySelector(".album")) album(false); else volgende(); }
   if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); terug(); }
+  if (e.key === "f" || e.key === "F") album(!document.querySelector(".album"));
+  if (e.key === "Escape") album(false);
 });
 
 // ---------- weergave ----------
@@ -291,12 +301,13 @@ function renderIntro() {
 }
 function renderHuis() {
   const h = H[S.ids[S.idx]];
-  const [f0, f1, f2] = [h.fotos[0], h.fotos[1] || h.fotos[0], h.fotos[2] || h.fotos[0]];
+  const tegels = verspreid(h.fotos.slice(1), 10);
+  const aantal = h.fotos.filter(f => !f.gok).length;
   return `<section class="huis">
-    <div class="fotos">
-      <div class="hoofd" id="hoofd">${h.fotos.map((f, i) => img(f, i === 0 ? "zicht" : "")).join("")}<span class="nummer">Huis ${S.idx + 1} van ${S.ids.length}</span></div>
-      <div class="klein">${img(f1)}</div>
-      <div class="klein kaart-tv"><iframe src="${kaartEmbed(h)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Kaart ${esc(h.plaats)}"></iframe><span>${esc(h.plaats)}</span></div>
+    <div class="collage">
+      <div class="hoofd" id="hoofd">${h.fotos.slice(0, 8).map((f, i) => img(f, i === 0 ? "zicht" : "")).join("")}<span class="nummer">Huis ${S.idx + 1} van ${S.ids.length}</span>${aantal > 6 ? `<span class="teller">${aantal} foto's, toets F voor allemaal</span>` : ""}</div>
+      ${tegels.map(f => `<div>${tegel(f)}</div>`).join("")}
+      <div class="kaart-tv"><iframe src="${kaartEmbed(h)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Kaart ${esc(h.plaats)}"></iframe><span>${esc(h.plaats)}</span></div>
     </div>
     <div class="info rijs">
       <div class="plaats">${esc(h.plaats)}</div>
@@ -313,6 +324,15 @@ function renderHuis() {
       ${h.prijs ? `<div class="prijs dim">${esc(h.prijs)}</div>` : ""}
     </div>
   </section>`;
+}
+function album(open) {
+  const oud = document.querySelector(".album"); if (oud) oud.remove();
+  if (!open || S.fase !== "huis") return;
+  const h = H[S.ids[S.idx]];
+  const d = document.createElement("div"); d.className = "album";
+  d.innerHTML = `<h2>${esc(h.naam)}, alle foto's</h2><div class="raster">${h.fotos.map(f => `<div>${tegel(f)}</div>`).join("")}</div>`;
+  d.onclick = () => album(false);
+  document.body.appendChild(d);
 }
 function renderStem() {
   const R = RONDES[S.ronde - 1];
@@ -368,11 +388,13 @@ function renderBalk() {
   if (S.fase !== "lobby") wie = `<span class="pill" style="background:var(--geel);color:#1b1300">Code ${S.code}</span>` + wie;
   const label = { lobby: "Start de quiz", intro: S.ronde === 1 ? "Eerste huis" : "Stemmen maar", huis: S.idx < S.ids.length - 1 ? "Volgend huis" : "Naar de uitslag", stem: "Toon uitslag", uitslag: S.ronde === 3 ? "Onthul de winnaar" : `Naar ronde ${S.ronde + 1}`, winnaar: "" }[S.fase];
   b.innerHTML = `<span class="net ${online ? "aan" : ""}" title="${online ? "Verbonden" : "Niet verbonden"}"></span><div class="wie">${wie}</div>
+    ${S.fase === "huis" ? `<button class="ghost" id="bAlbum">Alle foto's</button>` : ""}
     ${["huis", "stem", "uitslag"].includes(S.fase) ? `<button class="ghost" id="bTerug">Terug</button>` : ""}
     ${S.fase === "lobby" ? `<button class="ghost" id="bNieuw" title="Nieuwe code, iedereen moet opnieuw meedoen">Nieuwe code</button>` : `<button class="ghost" id="bStart">Nieuw spel</button>`}
     ${label ? `<button id="bVerder" ${S.fase === "lobby" && !spelers.length ? "disabled" : ""}>${label}</button>` : ""}`;
   $("#bVerder") && ($("#bVerder").onclick = volgende);
   $("#bTerug") && ($("#bTerug").onclick = terug);
+  $("#bAlbum") && ($("#bAlbum").onclick = () => album(true));
   $("#bOpnieuw") && ($("#bOpnieuw").onclick = opnieuw);
   $("#bStart") && ($("#bStart").onclick = () => { if (confirm("Terug naar het beginscherm met de QR-code? De stemmen van dit spel worden gewist.")) opnieuw(); });
   $("#bNieuw") && ($("#bNieuw").onclick = () => { try { localStorage.removeItem(OPSLAG); } catch (e) {} location.href = location.pathname; });
@@ -380,6 +402,7 @@ function renderBalk() {
 
 function render() {
   stopCarrousel();
+  album(false);
   $("#confetti").innerHTML = "";
   const m = $("#scherm");
   m.innerHTML = { lobby: renderLobby, intro: renderIntro, huis: renderHuis, stem: renderStem, uitslag: renderUitslag, winnaar: renderWinnaar }[S.fase]();
