@@ -20,11 +20,18 @@ function vaFotos(pad, files) {
   }));
 }
 function bvFotos(id, files) {
+  // zonder maatmap = origineel, het scherpst
   const B = "https://images.oyoroomscdn.com/uploads/hotel_image/" + id + "/";
-  return files.map(f => ({ src: B + "large/" + f, alt: B + "medium/" + f, klein: B + "medium/" + f }));
+  return files.map(f => ({ src: B + f, alt: B + "large/" + f, klein: B + "large/" + f }));
+}
+function vrFotos(pad, items) {
+  // Vrbo-foto's: scherp op elke maat, met label per ruimte
+  const B = "https://media.vrbo.com/lodging/" + pad + "/";
+  return items.map(([f, label]) => ({ src: B + f + "?impolicy=resizecrop&rw=1600&ra=fit", alt: B + f + "?impolicy=resizecrop&rw=598&ra=fit", klein: B + f + "?impolicy=resizecrop&rw=800&ra=fit", label }));
 }
 function aeFotos(pad, files) {
-  return files.map(f => ({ src: AE + pad + "/" + f, alt: "", klein: AE + pad + "/" + f }));
+  // de vierkante "Carre"-versies zijn klein; de gewone FicheV2-versie is groter en scherper
+  return files.map(f => { const groot = f.replace("FicheV2Carre", "FicheV2"); return { src: AE + pad + "/" + groot, alt: AE + pad + "/" + f, klein: AE + pad + "/" + groot }; });
 }
 
 const HUIZEN = [
@@ -136,7 +143,7 @@ const HUIZEN = [
     feit: "250 m² en gasten geven het een 4,1 uit 140 beoordelingen. La Roche-en-Ardenne ligt om de hoek.",
     prijs: "Prijs met gratis annuleren tot 10 dec. en kortingscode BV2027. Zonder annuleren €831.",
     url: "https://www.belvilla.nl/be/100002843/?checkin=22%2F01%2F2027&checkout=25%2F01%2F2027",
-    fotos: bvFotos("100002843", ["58891_lsr_2016092036998565424.jpg", "58891_lsr_2016092036970258851.jpg", "58891_lsr_2013052924529559919.jpg"])
+    fotos: vrFotos("77000000/76130000/76122000/76121908", [["67ec21fa.jpg", "Buitenkant"], ["48dd2cf8.jpg", "Woonkamer"], ["aaef52c4.jpg", "Open haard"], ["83b93fd0.jpg", "Slaapkamer"], ["0bce21f4.jpg", "Entree"]]).concat(bvFotos("100002843", ["58891_lsr_2016092036998565424.jpg", "58891_lsr_2016092036970258851.jpg", "58891_lsr_2013052924529559919.jpg"]))
   },
   {
     id: "lierneux", nr: 11, naam: "Heuvelverblijf met vijver", plaats: "Lierneux",
@@ -147,7 +154,7 @@ const HUIZEN = [
     feit: "400 m² op een heuvel met uitzicht op Baneux. De Baraque de Fraiture ligt op 5 km.",
     prijs: "Prijs met gratis annuleren tot 10 dec. en kortingscode BV2027. Zonder annuleren €813.",
     url: "https://www.belvilla.nl/be/100017903/?checkin=22%2F01%2F2027&checkout=25%2F01%2F2027",
-    fotos: bvFotos("100017903", ["214741_lsr_20140410539674472005.jpg", "214741_lsr_2014032730696677834.jpg", "214741_lsr_2014032730710957923.jpg"])
+    fotos: vrFotos("66000000/65570000/65569800/65569745", [["a7c70b46.jpg", "Buitenkant"], ["26f02157.jpg", "Woonkamer"], ["c034dd48.jpg", "Woonkamer"], ["bf2f4f43.jpg", "Keuken"], ["329cc7cf.jpg", "Tuin met vijver"]]).concat(bvFotos("100017903", ["214741_lsr_20140410539674472005.jpg", "214741_lsr_2014032730696677834.jpg", "214741_lsr_2014032730710957923.jpg"]))
   }
 ];
 
@@ -171,7 +178,8 @@ function verspreid(fotos, k) {
 }
 function tegel(f) {
   const k = f.klein || f.src;
-  return `<img src="${k}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">`;
+  const fout = f.alt && f.alt !== k ? `if(this.dataset.f!=1){this.dataset.f=1;this.src='${f.alt}'}else{this.parentNode.remove()}` : `this.parentNode.remove()`;
+  return `<img src="${k}" loading="lazy" referrerpolicy="no-referrer" onerror="${fout}">${f.label ? `<span class="lbl">${f.label}</span>` : ""}`;
 }
 function img(f, cls) {
   const alt = f.alt ? ` onerror="if(this.dataset.f!=1){this.dataset.f=1;this.src='${f.alt}'}else{this.classList.add('weg')}"` : ` onerror="this.classList.add('weg')"`;
