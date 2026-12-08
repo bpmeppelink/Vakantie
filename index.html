@@ -6,7 +6,7 @@
 <title>De Ardennen Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -144,13 +144,14 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=11"></script>
-<script src="net.js?v=11"></script>
+<script src="data.js?v=12"></script>
+<script src="net.js?v=12"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
 const OPSLAG = "aq-host-v1";
 const BEDENKTIJD = 30; // seconden per huis in ronde 1
+const INTROTIJD = 6;   // seconden aftellen voor elke ronde
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 const H = Object.fromEntries(HUIZEN.map(h => [h.id, h]));
 const params = new URLSearchParams(location.search);
@@ -194,7 +195,7 @@ function scores(r) {
 function publiceer() {
   bewaar();
   if (!net) return;
-  net.stuur("state", { spel: S.spel, fase: S.fase, ronde: S.ronde, ids: S.ids, huis: huidigHuis(), idx: S.idx, spelers: S.spelers, gestemd: gestemd(), winnaar: S.winnaar || null, klok: klokInfo(), t: Date.now() }, true);
+  net.stuur("state", { spel: S.spel, fase: S.fase, ronde: S.ronde, ids: S.ids, huis: huidigHuis(), idx: S.idx, spelers: S.spelers, gestemd: gestemd(), winnaar: S.winnaar || null, klok: klokInfo(), intro: S.fase === "intro" && S.introEind ? Math.max(0, S.introEind - Date.now()) : null, t: Date.now() }, true);
 }
 function bericht(soort, d) {
   if (!d || typeof d.pid !== "string") return;
@@ -305,6 +306,12 @@ function pauzeer() {
   publiceer(); renderBalk(); klokLus();
 }
 function klokLus() {
+  if (S.fase === "intro" && S.introEind) {
+    const r = S.introEind - Date.now(), ik = document.getElementById("introKlok");
+    if (ik) ik.textContent = Math.max(0, Math.ceil(r / 1000));
+    if (r <= 0) { S.introEind = null; volgende(true); }
+    return;
+  }
   const el = document.getElementById("klok");
   if (S.fase !== "huis" || !S.klok) { if (el) el.classList.add("hidden"); return; }
   const rest = Math.max(0, klokRest()), sec = Math.ceil(rest / 1000), gepauzeerd = S.klok.pauze != null;
@@ -332,6 +339,7 @@ setInterval(klokLus, 100);
 
 // ---------- acties ----------
 function volgende(automatisch) {
+  const was = S.fase;
   if (S.fase === "lobby") { S.fase = "intro"; S.ronde = 1; S.ids = HUIZEN.map(h => h.id); S.rondeIds = { 1: S.ids.slice() }; S.idx = 0; }
   else if (S.fase === "intro") { S.fase = S.ronde === 1 ? "huis" : "stem"; S.idx = 0; }
   else if (S.fase === "huis") { if (S.idx < S.ids.length - 1) S.idx++; else { S.uitslag[1] = scores(1); S.fase = "uitslag"; } }
@@ -342,13 +350,15 @@ function volgende(automatisch) {
     else { S.ronde++; S.ids = door; S.rondeIds[S.ronde] = door; S.fase = "intro"; }
   }
   else if (S.fase === "winnaar") return;
-  startKlok(!automatisch);
-  if (automatisch && S.fase === "huis") setTimeout(() => fluit(.45), 1300);
+  S.introEind = S.fase === "intro" ? Date.now() + INTROTIJD * 1000 : null;
+  const naFluit = automatisch && was === "huis";
+  startKlok(!naFluit);
+  if (naFluit && S.fase === "huis") setTimeout(() => fluit(.45), 1300);
   publiceer(); render();
 }
 function terug() {
   if (S.fase === "huis" && S.idx > 0) S.idx--;
-  else if (S.fase === "huis" || S.fase === "stem") S.fase = "intro";
+  else if (S.fase === "huis" || S.fase === "stem") { S.fase = "intro"; S.introEind = Date.now() + INTROTIJD * 1000; }
   else if (S.fase === "uitslag") S.fase = S.ronde === 1 ? "huis" : "stem";
   else return;
   startKlok(true);
@@ -410,6 +420,7 @@ function renderIntro() {
     <h2 class="rijs">${R.titel}</h2>
     <p class="rijs" style="color:var(--geel);font-weight:800">${R.uitleg} op je telefoon</p>
     <p class="dim rijs">${tekst}</p>
+    <p class="rijs" style="font-size:1.4em;font-weight:800">${S.ronde === 1 ? "Het eerste huis komt over" : "Stemmen begint over"} <span id="introKlok" style="font-family:Bungee;color:var(--geel);font-size:1.6em">${INTROTIJD}</span></p>
   </section>`;
 }
 function renderHuis() {
@@ -499,7 +510,7 @@ function renderBalk() {
     wie = `<span class="dim">${spelers.length} ${spelers.length === 1 ? "speler" : "spelers"} binnen</span>`;
   }
   if (S.fase !== "lobby") wie = `<span class="pill" style="background:var(--geel);color:#1b1300">Code ${S.code}</span>` + wie;
-  const label = { lobby: "Start de quiz", intro: S.ronde === 1 ? "Eerste huis" : "Stemmen maar", huis: S.idx < S.ids.length - 1 ? "Volgend huis" : "Naar de uitslag", stem: "Toon uitslag", uitslag: S.ronde === 3 ? "Onthul de winnaar" : `Naar ronde ${S.ronde + 1}`, winnaar: "" }[S.fase];
+  const label = { lobby: "Start de quiz", intro: S.ronde === 1 ? "Nu meteen starten" : "Nu meteen stemmen", huis: S.idx < S.ids.length - 1 ? "Volgend huis" : "Naar de uitslag", stem: "Toon uitslag", uitslag: S.ronde === 3 ? "Onthul de winnaar" : `Naar ronde ${S.ronde + 1}`, winnaar: "" }[S.fase];
   b.innerHTML = `<span class="net ${online ? "aan" : ""}" title="${online ? "Verbonden" : "Niet verbonden"}"></span><div class="wie">${wie}</div>
     ${S.fase === "huis" && S.klok ? `<button class="ghost" id="bPauze">${S.klok.pauze != null ? "Klok verder" : "Pauze"}</button>` : ""}
     <button class="ghost" id="bGeluid" title="Geluid aan of uit">${geluid ? "Geluid uit" : "Geluid aan"}</button>
@@ -543,6 +554,7 @@ function render() {
   if (S.fase === "winnaar") confetti();
 }
 
+if (S.fase === "intro" && (!S.introEind || S.introEind < Date.now())) S.introEind = Date.now() + INTROTIJD * 1000;
 if (S.fase === "huis" && (!S.klok || (S.klok.pauze == null && S.klok.eind < Date.now()))) startKlok(false);
 render();
 start();
