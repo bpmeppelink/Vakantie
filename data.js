@@ -69,18 +69,7 @@ const HUIZEN = [
     fotos: arFotos("ardenne-residences-waimes-holiday-house-preforet-BWAI-02")
   },
   {
-    id: "sophie", nr: 4, naam: "Sophie", plaats: "Coo (Stavelot)",
-    kleur: "#8e5572",
-    highlight: "Jacuzzi het hele jaar plus Finse sauna",
-    personen: "9", slaapkamers: "5", bedden: "3 tweepersoons, 3 eenpersoons", haard: "Ja, houtkachel", vrijstaand: "Ja, te zien op de foto's",
-    extras: ["Jacuzzi", "Finse sauna", "Houtkachel", "Zwembad (alleen zomer)"],
-    feit: "Om de hoek van de watervallen van Coo. Beddengoed zelf meenemen.",
-    prijs: "",
-    url: "https://www.villa-ardennen.nl/vakantiehuis/trois-ponts-49801",
-    fotos: vaFotos("vakantiehuis/803", ["3653", "3696", "3652", "3590", "3689", "3579", "3580", "3584", "3596", "3598", "3601", "3608", "3611", "3613", "3617", "3619", "3621", "3624", "3626", "3628", "3631", "3637", "3643", "3644", "3649", "3656", "3666", "3671", "3674", "3683", "3686", "3687", "3691", "3692", "3699", "3700"].map(f => "_MG_" + f + ".jpg"))
-  },
-  {
-    id: "rotskam", nr: 5, naam: "Op de Rotskam", plaats: "Barvaux (Durbuy)",
+    id: "rotskam", nr: 4, naam: "Op de Rotskam", plaats: "Barvaux (Durbuy)",
     kleur: "#d1a10f",
     highlight: "Uitzicht over de vallei op een eigen landgoed",
     personen: "12", slaapkamers: "5", bedden: "5 tweepersoons, 1 eenpersoons", haard: "Ja, houtkachel", vrijstaand: "Ja, vrij gelegen op eigen landgoed",
@@ -91,7 +80,7 @@ const HUIZEN = [
     fotos: vaFotos("vakantiewoning/789", ["200", "214", "211", "182", "208", "189", "193", "ar4small", "190", "191", "192", "194", "195", "196", "197", "198", "199", "ar47", "213", "183", "184", "185", "186", "170", "171", "172", "173", "175", "176", "177", "178", "179", "180", "181", "187", "188", "212", "202", "203", "204", "205", "206", "207", "209"].map(f => (f.startsWith("ar") ? f : "VillaArdennen_WingmanAgency_EviBoonen_V1_Gecomprimeerd-" + f) + ".jpg"))
   },
   {
-    id: "maredsous", nr: 6, naam: "Villa Maredsous", plaats: "Vallée de la Molignée",
+    id: "maredsous", nr: 5, naam: "Villa Maredsous", plaats: "Vallée de la Molignée",
     kleur: "#3d5a80",
     highlight: "Eigen bioscoop met echte bioscoopstoelen",
     personen: "14", slaapkamers: "6", bedden: "14 eenpersoonsbedden", haard: "Ja, houtkachel", vrijstaand: "Ja, op een eigen landgoed",
@@ -102,7 +91,7 @@ const HUIZEN = [
     fotos: vaFotos("vakantiewoning/808", ["2", "25", "29", "4", "30", "31", "32", "26", "28", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "27", "36", "35", "33", "34", "1", "5", "3"].map(f => "VillaArdennen(Dag3Villa2)_WingmanAgency_SenneLories_V1-" + f + ".jpg"))
   },
   {
-    id: "warizy", nr: 7, naam: "Villa Warizy", plaats: "Warizy (Rendeux)",
+    id: "warizy", nr: 6, naam: "Villa Warizy", plaats: "Warizy (Rendeux)",
     kleur: "#5f0f40",
     highlight: "Sauna en open haard, 100 meter van het bos",
     personen: "10", slaapkamers: "5", bedden: "?", haard: "Ja", vrijstaand: "Waarschijnlijk, check de site",
@@ -113,7 +102,7 @@ const HUIZEN = [
     fotos: vrFotos("77000000/76130000/76122000/76121908", [["67ec21fa.jpg", "Buitenkant"], ["48dd2cf8.jpg", "Woonkamer"], ["aaef52c4.jpg", "Open haard"], ["83b93fd0.jpg", "Slaapkamer"], ["0bce21f4.jpg", "Entree"]]).concat(bvFotos("100002843", ["58891_lsr_2016092036998565424.jpg", "58891_lsr_2016092036970258851.jpg", "58891_lsr_2013052924529559919.jpg"]))
   },
   {
-    id: "lierneux", nr: 8, naam: "Heuvelverblijf met vijver", plaats: "Lierneux",
+    id: "lierneux", nr: 7, naam: "Heuvelverblijf met vijver", plaats: "Lierneux",
     kleur: "#0f4c5c",
     highlight: "Speelkamer met biljart, airhockey, tafelvoetbal en tafeltennis",
     personen: "9", slaapkamers: "5", bedden: "?", haard: "Ja", vrijstaand: "Waarschijnlijk, check de site",
@@ -161,7 +150,6 @@ const LIGGING = {
   ravir: "Manhay, België",
   douce: "Malmedy, België",
   preforet: "Waimes, België",
-  sophie: "Coo, Stavelot, België",
   rotskam: "Barvaux-sur-Ourthe, Durbuy, België",
   maredsous: "Abbaye de Maredsous, Anhée, België",
   vresse: "Chairière, Vresse-sur-Semois, België",
@@ -177,7 +165,6 @@ const PRIJZEN = {
   ravir: { totaal: 1017.14, nachten: 3, periode: "vr 22 t/m ma 25 jan" },
   douce: { totaal: 1638.55, nachten: 3, periode: "vr 22 t/m ma 25 jan" },
   preforet: { totaal: 1320.20, nachten: 3, periode: "vr 22 t/m ma 25 jan" },
-  sophie: { totaal: 1041.90, nachten: 3, periode: "vr 22 t/m ma 25 jan", noot: "Borg €1.000 vooraf aan de eigenaar. Linnen zelf meenemen." },
   rotskam: { totaal: 1440.90, nachten: 3, periode: "vr 22 t/m ma 25 jan", noot: "Borg €600. Linnen zelf meenemen." },
   maredsous: { totaal: 1475.90, nachten: 3, periode: "vr 22 t/m ma 25 jan", noot: "Energie komt er nog bij, verrekend met de borg van €900. Linnen zelf meenemen." },
   warizy: { totaal: 872, nachten: 3, periode: "vr 22 t/m ma 25 jan", noot: "Met gratis annuleren tot 10 dec. en kortingscode BV2027." },
