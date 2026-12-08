@@ -7,7 +7,7 @@
 <title>Stem mee, Ardennen Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=6">
 <style>
 body { padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
@@ -42,6 +42,14 @@ label { font-weight: 700; display: grid; gap: 6px; }
 .duim button img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .duim button.actief { opacity: 1; box-shadow: inset 0 0 0 3px var(--geel); }
 .duim button.actief img { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 7px; }
+.lb { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; flex-direction: column; }
+.lb .baan2 { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.lb .baan2::-webkit-scrollbar { display: none; }
+.lb .baan2 > div { flex: 0 0 100%; scroll-snap-align: center; display: grid; place-items: center; }
+.lb .baan2 img { width: 100%; height: 100%; object-fit: contain; }
+.lb .top { display: flex; justify-content: space-between; align-items: center; padding: max(12px, env(safe-area-inset-top)) 14px 10px; color: #fff; font-weight: 800; }
+.lb .top button { background: rgba(255, 255, 255, .15); color: #fff; min-height: 44px; }
+.swipe .baan img { cursor: zoom-in; }
 .swipe .hint { text-align: center; font-size: 13px; color: var(--dim); margin-top: 6px; }
 .strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: -4px -18px 0; padding: 0 18px 4px; }
 .strip div { flex: none; width: 42%; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; scroll-snap-align: start; background: var(--panel); position: relative; }
@@ -72,8 +80,8 @@ a { color: var(--geel); }
 <main id="m"><p class="dim">Laden…</p></main>
 
 <script src="lib/mqtt.min.js"></script>
-<script src="data.js"></script>
-<script src="net.js"></script>
+<script src="data.js?v=6"></script>
+<script src="net.js?v=6"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -155,6 +163,21 @@ function swipe(h, label) {
   </div>
   <div class="duim">${fotos.map((f, i) => `<button data-i="${i}" class="${i === 0 ? "actief" : ""}" aria-label="Foto ${i + 1}"><img src="${f.klein || f.src}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></button>`).join("")}</div>`;
 }
+function lightbox(baan, start) {
+  const bronnen = [...baan.querySelectorAll("img")].map(i => i.currentSrc || i.src);
+  const d = document.createElement("div"); d.className = "lb";
+  d.innerHTML = `<div class="top"><span class="tel2"></span><button>Sluiten</button></div><div class="baan2">${bronnen.map(b => `<div><img src="${b}" referrerpolicy="no-referrer"></div>`).join("")}</div>`;
+  document.body.appendChild(d);
+  const b2 = d.querySelector(".baan2"), t2 = d.querySelector(".tel2");
+  const upd = () => { t2.textContent = (Math.round(b2.scrollLeft / Math.max(1, b2.clientWidth)) + 1) + " / " + bronnen.length; };
+  requestAnimationFrame(() => { b2.scrollLeft = start * b2.clientWidth; upd(); });
+  b2.addEventListener("scroll", () => requestAnimationFrame(upd), { passive: true });
+  d.querySelector("button").onclick = () => {
+    const i = Math.round(b2.scrollLeft / Math.max(1, b2.clientWidth));
+    d.remove();
+    const el = baan.children[i]; if (el) baan.scrollLeft = el.offsetLeft;
+  };
+}
 function koppelSwipe(m) {
   m.querySelectorAll(".swipe").forEach(w => {
     const baan = w.querySelector(".baan"), tel = w.querySelector(".tel"), duim = w.nextElementSibling;
@@ -162,6 +185,7 @@ function koppelSwipe(m) {
     const naar = (idx, glad) => { const el = baan.children[idx]; if (el) baan.scrollTo({ left: el.offsetLeft, behavior: glad ? "smooth" : "auto" }); };
     w.querySelector(".l").onclick = () => naar(huidig() - 1, true);
     w.querySelector(".r").onclick = () => naar(huidig() + 1, true);
+    baan.onclick = () => lightbox(baan, huidig());
     duim.querySelectorAll("button").forEach(b => b.onclick = () => {
       const doel = baan.querySelector(`[data-i="${b.dataset.i}"]`);
       if (doel) naar([...baan.children].indexOf(doel), false);
