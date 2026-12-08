@@ -36,6 +36,12 @@ label { font-weight: 700; display: grid; gap: 6px; }
 .swipe .tel { position: absolute; bottom: 10px; right: 28px; z-index: 2; background: rgba(5, 25, 18, .85); padding: 3px 10px; border-radius: 999px; font-weight: 800; font-size: 13px; }
 .swipe .pijl { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; background: rgba(5, 25, 18, .7); color: var(--ink); font-size: 22px; line-height: 1; }
 .swipe .pijl.l { left: 26px; } .swipe .pijl.r { right: 26px; }
+.duim { display: flex; gap: 6px; overflow-x: auto; margin: 8px -18px 0; padding: 0 18px 2px; scrollbar-width: none; }
+.duim::-webkit-scrollbar { display: none; }
+.duim button { flex: none; width: 76px; height: 57px; min-height: 0; padding: 0; border-radius: 10px; overflow: hidden; position: relative; background: var(--panel); opacity: .6; }
+.duim button img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.duim button.actief { opacity: 1; box-shadow: inset 0 0 0 3px var(--geel); }
+.duim button.actief img { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 7px; }
 .swipe .hint { text-align: center; font-size: 13px; color: var(--dim); margin-top: 6px; }
 .strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: -4px -18px 0; padding: 0 18px 4px; }
 .strip div { flex: none; width: 42%; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; scroll-snap-align: start; background: var(--panel); position: relative; }
@@ -140,22 +146,39 @@ function verwerk() {
 
 function swipe(h, label) {
   const fotos = h.fotos;
+  const groot = (f, i) => i === 0 ? img(f) : `<img src="${f.src}" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.f!=1&&'${f.alt || ""}'){this.dataset.f=1;this.src='${f.alt}'}else{this.parentNode.remove();document.querySelector('.duim [data-i=&quot;${i}&quot;]')?.remove()}">`;
   return `<div class="swipe">
-    <div class="baan" data-h="${h.id}">${fotos.map((f, i) => `<div>${i === 0 ? img(f) : `<img src="${f.src}" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.f!=1&&'${f.alt || ""}'){this.dataset.f=1;this.src='${f.alt}'}else{this.parentNode.remove()}">`}</div>`).join("")}</div>
+    <div class="baan" data-h="${h.id}">${fotos.map((f, i) => `<div data-i="${i}">${groot(f, i)}</div>`).join("")}</div>
     ${label ? `<span class="nummer">${esc(label)}</span>` : ""}
     <button class="pijl l" aria-label="Vorige foto">‹</button><button class="pijl r" aria-label="Volgende foto">›</button>
     <span class="tel">1 / ${fotos.filter(f => !f.gok).length}</span>
-  </div><div class="hint">Swipe voor meer foto's</div>`;
+  </div>
+  <div class="duim">${fotos.map((f, i) => `<button data-i="${i}" class="${i === 0 ? "actief" : ""}" aria-label="Foto ${i + 1}"><img src="${f.klein || f.src}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></button>`).join("")}</div>`;
 }
 function koppelSwipe(m) {
   m.querySelectorAll(".swipe").forEach(w => {
-    const baan = w.querySelector(".baan"), tel = w.querySelector(".tel");
-    const stap = d => baan.scrollBy({ left: d * baan.clientWidth, behavior: "smooth" });
-    w.querySelector(".l").onclick = () => stap(-1);
-    w.querySelector(".r").onclick = () => stap(1);
-    const upd = () => { const n = baan.children.length; const i = Math.round(baan.scrollLeft / Math.max(1, baan.clientWidth)); tel.textContent = Math.min(i + 1, n) + " / " + n; };
+    const baan = w.querySelector(".baan"), tel = w.querySelector(".tel"), duim = w.nextElementSibling;
+    const huidig = () => Math.round(baan.scrollLeft / Math.max(1, baan.clientWidth));
+    const naar = (idx, glad) => { const el = baan.children[idx]; if (el) baan.scrollTo({ left: el.offsetLeft, behavior: glad ? "smooth" : "auto" }); };
+    w.querySelector(".l").onclick = () => naar(huidig() - 1, true);
+    w.querySelector(".r").onclick = () => naar(huidig() + 1, true);
+    duim.querySelectorAll("button").forEach(b => b.onclick = () => {
+      const doel = baan.querySelector(`[data-i="${b.dataset.i}"]`);
+      if (doel) naar([...baan.children].indexOf(doel), false);
+      w.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+    let vorige = -1;
+    const upd = () => {
+      const n = baan.children.length, i = Math.min(huidig(), n - 1);
+      tel.textContent = (i + 1) + " / " + n;
+      const di = baan.children[i] && baan.children[i].dataset.i;
+      if (di === vorige) return; vorige = di;
+      duim.querySelectorAll("button").forEach(b => b.classList.toggle("actief", b.dataset.i === di));
+      const act = duim.querySelector(".actief");
+      if (act) duim.scrollTo({ left: act.offsetLeft - duim.clientWidth / 2 + act.clientWidth / 2, behavior: "smooth" });
+    };
     baan.addEventListener("scroll", () => requestAnimationFrame(upd), { passive: true });
-    setTimeout(upd, 1500);
+    setTimeout(upd, 300); setTimeout(upd, 2000);
   });
 }
 function render() {
