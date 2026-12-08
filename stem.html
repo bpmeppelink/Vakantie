@@ -7,7 +7,7 @@
 <title>Stem mee, Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=44">
+<link rel="stylesheet" href="style.css?v=46">
 <style>
 body { padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
@@ -93,6 +93,13 @@ label { font-weight: 700; display: grid; gap: 6px; }
 .pl.groot .nb { font-size: 19px; padding: 6px 12px; }
 .pl.onbekend { color: var(--dim); font-size: 14px; font-weight: 700; }
 .kw { position: relative; }
+.infoknop { position: absolute; left: 14px; top: 12px; z-index: 2; min-height: 34px; padding: 0 12px; border-radius: 999px; background: var(--geel); color: #1b1300; font-size: 13px; font-weight: 800; }
+.letopklein { display: block; color: var(--koraal) !important; font-weight: 800; margin-top: 4px; }
+.infoblad { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; }
+.infoblad .ib { background: var(--bg); width: 100%; max-width: 560px; margin: 0 auto; max-height: 88vh; overflow: auto; border-radius: 22px 22px 0 0; padding: 18px 16px max(18px, env(safe-area-inset-bottom)); display: grid; gap: 12px; animation: omhoog .25s ease-out; }
+@keyframes omhoog { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.letop { background: var(--koraal); color: #2a0a00; font-weight: 800; border-radius: 12px; padding: 8px 12px; line-height: 1.25; }
+
 .fotoknop { position: absolute; left: 14px; bottom: 12px; z-index: 2; min-height: 34px; padding: 0 12px; border-radius: 999px; background: rgba(5, 25, 18, .85); color: var(--ink); font-size: 13px; font-weight: 800; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .chips button { min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--panel); color: var(--ink); font-size: 15px; font-weight: 700; box-shadow: inset 0 0 0 2px var(--panel2); }
@@ -103,9 +110,9 @@ label { font-weight: 700; display: grid; gap: 6px; }
 .rscore b { font-family: Bungee, sans-serif; font-weight: 400; font-size: 28px; line-height: 1; white-space: nowrap; }
 .rscore b i { font-style: normal; font-size: 13px; opacity: .7; margin-left: 2px; }
 .rscore small { font-weight: 800; font-size: 11px; opacity: .8; }
-.specs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.specs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; grid-auto-flow: dense; }
 .specs div { background: var(--panel); border-radius: 12px; padding: 8px 10px; }
-.specs div:nth-child(3), .specs div.lang { grid-column: span 2; }
+.specs div.lang { grid-column: span 2; }
 .specs span { display: block; font-size: 12px; color: var(--dim); font-weight: 700; }
 .specs b { font-size: 15px; }
 .lbl { position: absolute; left: 28px; bottom: 10px; z-index: 2; background: rgba(5, 25, 18, .85); color: var(--ink); padding: 3px 10px; border-radius: 999px; font-weight: 800; font-size: 13px; }
@@ -149,8 +156,8 @@ a { color: var(--geel); }
 <main id="m"><p class="dim">Laden…</p></main>
 
 <script src="lib/mqtt.min.js"></script>
-<script src="data.js?v=44"></script>
-<script src="net.js?v=44"></script>
+<script src="data.js?v=46"></script>
+<script src="net.js?v=46"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -247,8 +254,22 @@ function galerij(h) {
   b2.addEventListener("scroll", () => requestAnimationFrame(upd), { passive: true });
   d.querySelector("button").onclick = () => d.remove();
 }
+function infoKaart(h) {
+  const d = document.createElement("div"); d.className = "infoblad";
+  d.innerHTML = `<div class="ib"><div class="naamrij"><div><h2>${esc(h.naam)}</h2><div class="dim">${esc(h.plaats)}</div></div>${scoreBadge(h)}</div>
+    <div class="prijsr">${prijsLabel(h).replace('class="pl"', 'class="pl groot"')}</div>
+    <div class="hl">${esc(h.highlight)}</div>${letOp(h)}
+    <div class="specs">${specLijst(h).map(([l, v]) => `<div class="${String(v).length > 22 ? "lang" : ""}"><span>${l}</span><b ${/^Nee/.test(v) ? 'style="color:var(--koraal)"' : ""}>${esc(v === "?" ? "Onbekend" : v)}</b></div>`).join("")}</div>
+    ${h.feit ? `<p class="dim" style="margin:0">${esc(h.feit)}</p>` : ""}
+    <div style="display:flex;gap:10px"><button class="ibfoto" style="flex:1">Foto's</button><button class="ibdicht" style="flex:1">Sluiten</button></div></div>`;
+  document.body.appendChild(d);
+  d.onclick = e => { if (e.target === d) d.remove(); };
+  d.querySelector(".ibdicht").onclick = () => d.remove();
+  d.querySelector(".ibfoto").onclick = () => { d.remove(); galerij(h); };
+}
 function koppelFotoknoppen(m) {
   m.querySelectorAll(".fotoknop").forEach(b => b.onclick = e => { e.stopPropagation(); if (H[b.dataset.h]) galerij(H[b.dataset.h]); });
+  m.querySelectorAll(".infoknop").forEach(b => b.onclick = e => { e.stopPropagation(); if (H[b.dataset.h]) infoKaart(H[b.dataset.h]); });
 }
 function lightbox(baan, start) {
   const bronnen = [...baan.querySelectorAll("img")].map(i => i.currentSrc || i.src);
@@ -361,9 +382,9 @@ function renderInner() {
       ${swipe(h, `Huis ${st.idx + 1} van ${st.ids.length}`)}
       <div class="naamrij"><div><h2>${esc(h.naam)}</h2><div class="dim">${esc(h.plaats)}</div></div>${scoreBadge(h)}</div>
       <div class="prijsr">${prijsLabel(h).replace('class="pl"', 'class="pl groot"')}${prijsInfo(h) ? `<small class="dim">Hele woning, ${esc(prijsInfo(h).periode)}</small>` : ""}${prijsInfo(h) && prijsInfo(h).afwijkend ? `<small style="color:var(--koraal);font-weight:800">Andere datum! ${esc(prijsInfo(h).noot)}</small>` : ""}</div>
-      <div class="hl">${esc(h.highlight)}</div>
+      <div class="hl">${esc(h.highlight)}</div>${letOp(h)}
       <div class="sterbalk"><p>Hoeveel sterren geef jij dit huis? Eén tik is definitief.</p><div class="sterren">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="${n <= mijnS ? "aan" : ""} ${n === mijnS ? "gekozen" : ""}" aria-label="${n} sterren">${STER}<span>${LABELS[n - 1]}</span></button>`).join("")}</div></div>
-      <div class="specs">${[["Slaapkamers", h.slaapkamers], ["Badkamers", h.badkamers || "?"], ["Bedden", h.bedden], ["Open haard", h.haard], ["Vrijstaand", h.vrijstaand], h.woonopp && ["Woonopp.", h.woonopp], h.perceel && ["Perceel", h.perceel], h.bouwjaar && ["Bouwjaar", h.bouwjaar], h.ligging && ["Ligging", h.ligging]].filter(Boolean).map(([l, v]) => `<div class="${String(v).length > 22 ? "lang" : ""}"><span>${l}</span><b ${/^Nee/.test(v) ? 'style="color:var(--koraal)"' : ""}>${esc(v === "?" ? "Onbekend" : v)}</b></div>`).join("")}</div>
+      <div class="specs">${specLijst(h).filter(x => x[0] !== "Max. personen").map(([l, v]) => `<div class="${String(v).length > 22 ? "lang" : ""}"><span>${l}</span><b ${/^Nee/.test(v) ? 'style="color:var(--koraal)"' : ""}>${esc(v === "?" ? "Onbekend" : v)}</b></div>`).join("")}</div>
       <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap"><a href="${h.url}" target="_blank" rel="noopener">Meer foto's</a><a href="${kaartLink(h)}" target="_blank" rel="noopener">Op de kaart</a></div>
     </div>`;
     koppelSwipe(m);
@@ -397,7 +418,7 @@ function renderInner() {
       m.innerHTML = `<div class="blok">
         <div><h2>${esc(R.titel)}</h2><p class="hl" style="margin:.3em 0 0">${max === 1 ? "Kies je winnaar" : `Kies je ${max} favorieten`}</p></div>
         <div class="keuzes">${st.ids.map(id => { const h = H[id]; const aan = keuze.includes(id);
-          return `<div class="kw"><button class="keuze ${aan ? "aan" : ""}" data-id="${id}"><span class="ft">${img(h.fotos[0])}</span><span><b>${esc(h.naam)}</b><small>${esc(h.plaats)}</small>${prijsLabel(h)}</span><span class="vink">${aan ? keuze.indexOf(id) + 1 : ""}</span></button><button class="fotoknop" data-h="${id}">Foto's</button></div>`; }).join("")}</div>
+          return `<div class="kw"><button class="keuze ${aan ? "aan" : ""}" data-id="${id}"><span class="ft">${img(h.fotos[0])}</span><span><b>${esc(h.naam)}</b><small>${esc(h.plaats)}</small>${prijsLabel(h)}${h.letop ? `<small class="letopklein">⚠️ Eigenaar woont onder hetzelfde dak</small>` : ""}</span><span class="vink">${aan ? keuze.indexOf(id) + 1 : ""}</span></button><button class="fotoknop" data-h="${id}">Foto's</button><button class="infoknop" data-h="${id}">Info</button></div>`; }).join("")}</div>
         <button class="groot" id="stuur" ${keuze.length === max ? "" : "disabled"}>${keuze.length === max ? "Stem definitief!" : `Nog ${max - keuze.length} kiezen`}</button>
       </div>`;
       koppelFotoknoppen(m);
@@ -420,7 +441,7 @@ function renderInner() {
   } else if (st.fase === "duel" && st.duel) {
     const d = st.duel, mijnK = mijn["d" + d.idx];
     const g = (st.gestemd || []).length, tot = Object.keys(st.spelers || {}).length;
-    const knop = id => { const h = H[id]; return `<div class="kw"><button class="dknop" data-id="${id}"><span class="ft">${img(h.fotos[0])}</span><span><b>${esc(h.naam)}</b><small>${esc(h.plaats)}${h.haard.startsWith("Ja") ? ", open haard" : ""}</small>${prijsLabel(h)}</span></button><button class="fotoknop" data-h="${id}">Foto's</button></div>`; };
+    const knop = id => { const h = H[id]; return `<div class="kw"><button class="dknop" data-id="${id}"><span class="ft">${img(h.fotos[0])}</span><span><b>${esc(h.naam)}</b><small>${esc(h.plaats)}${h.haard.startsWith("Ja") ? ", open haard" : ""}</small>${prijsLabel(h)}${h.letop ? `<small class="letopklein">⚠️ Eigenaar woont onder hetzelfde dak</small>` : ""}</span></button><button class="fotoknop" data-h="${id}">Foto's</button><button class="infoknop" data-h="${id}">Info</button></div>`; };
     if (mijnK && H[mijnK]) {
       m.innerHTML = `<div class="binnen">
         ${klok ? `<div class="klokbalk" id="kb"><div class="spoor"><i></i></div><span></span></div>` : ""}

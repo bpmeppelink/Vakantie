@@ -6,7 +6,7 @@
 <title>Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=44">
+<link rel="stylesheet" href="style.css?v=46">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -236,6 +236,8 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .rijen.veel .rij img { width: 6em; height: 4em; }
 
 /* winnaar */
+.letop { background: var(--koraal); color: #2a0a00; font-weight: 800; border-radius: 12px; padding: 8px 14px; line-height: 1.25; justify-self: start; }
+.kaart .letop, .dk .letop { margin: 6px 0; font-size: .9em; }
 .eindstand { position: fixed; inset: 0 0 96px; z-index: 6; background: var(--bg); padding: 3vw 4vw 2vw; display: none; grid-template-rows: auto 1fr; gap: 1.4vw; overflow: auto; }
 .eindstand.open { display: grid; animation: pop .35s ease-out; }
 .ekop h2 { font-size: clamp(32px, 3.4vw, 70px); }
@@ -298,8 +300,8 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=44"></script>
-<script src="net.js?v=44"></script>
+<script src="data.js?v=46"></script>
+<script src="net.js?v=46"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -703,7 +705,7 @@ function renderHuis() {
       <div class="plaats">${esc(h.plaats)}</div>
       <div class="naamrij"><h2>${esc(h.naam)}</h2>${scoreBadge(h)}</div>
       <div class="prijsrij"><div class="prijs-top">${prijsLabel(h)}${prijsInfo(h) ? `<small>${esc(prijsInfo(h).periode)}${prijsInfo(h).afwijkend ? "" : ", hele woning"}</small>` : ""}${prijsInfo(h) && prijsInfo(h).noot ? `<small class="${prijsInfo(h).afwijkend ? "let" : ""}">${esc(prijsInfo(h).noot)}</small>` : ""}</div></div>
-      <div class="hl">${esc(h.highlight)}</div>
+      <div class="hl">${esc(h.highlight)}</div>${letOp(h)}
       <div class="feiten f3">
         ${feit("Slaapkamers", h.slaapkamers)}${feit("Badkamers", h.badkamers || "?")}${feit("Open haard", h.haard)}
         ${feit("Bedden", h.bedden, true)}
@@ -733,7 +735,7 @@ function renderStem() {
     const h = H[id];
     return `<article class="kaart pop" style="animation-delay:${i * .12}s">
       <div class="ft">${img(h.fotos[0])}<span class="nummer">${h.nr}</span></div>
-      <div class="tx"><h3>${esc(h.naam)}</h3><div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>
+      <div class="tx"><h3>${esc(h.naam)}</h3><div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>${letOp(h)}
       <div class="mini"><span class="pill">${esc(h.personen)} pers.</span>${h.slaapkamers !== "?" ? `<span class="pill">${esc(h.slaapkamers.split(",")[0])} slaapk.</span>` : ""}${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}${h.vrijstaand.startsWith("Ja") ? `<span class="pill">Vrijstaand</span>` : ""}</div><div style="margin-top:6px">${prijsLabel(h)}</div>${opmHtml(id, 3)}</div>
     </article>`;
   }).join("")}</div>`;
@@ -787,7 +789,7 @@ function duelKaart(id, kant, res) {
   return `<article class="dk" id="dk-${kant}">
     <div class="dft">${img(h.fotos[0])}<span class="rank">Nr. ${rangVan(id)} uit ronde 1</span><div class="rood"></div>${res ? `<div class="telling">${tel}</div>` : ""}</div>
     <div class="stempel">${res && res.w === id ? "Door!" : "Eruit!"}</div>
-    <div class="tx"><h3>${esc(h.naam)}</h3><div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>
+    <div class="tx"><h3>${esc(h.naam)}</h3><div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>${letOp(h)}
       <div class="mini" style="font-size:1.15em">${prijsLabel(h)}</div>${opmHtml(id, 3)}
       <div class="mini"><span class="pill">${esc(h.personen)} pers.</span>${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}${h.vrijstaand.startsWith("Ja") ? `<span class="pill">Vrijstaand</span>` : ""}${h.extras.filter(x => !/haard/i.test(x)).slice(0, 2).map(x => `<span class="pill">${esc(x)}</span>`).join("")}</div>
     </div></article>`;

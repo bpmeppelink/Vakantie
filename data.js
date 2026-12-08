@@ -69,7 +69,8 @@ const HUIZEN = [
     id: "preforet", nr: 3, naam: "Préforêt", plaats: "Waimes",
     kleur: "#6a994e",
     highlight: "Open haard en een tuin van 2500 m²",
-    personen: "14", badkamers: "4, plus 2 toiletten", slaapkamers: "5", bedden: "2 tweepersoons, 8 eenpersoons, 2 slaapbanken", haard: "Ja", vrijstaand: "Nee, halfopen, de eigenaar woont in het rechterdeel",
+    letop: "Let op, de eigenaar woont onder hetzelfde dak",
+    personen: "14", badkamers: "4, plus 2 toiletten", slaapkamers: "5", bedden: "2 tweepersoons, 8 eenpersoons, 2 slaapbanken", haard: "Ja", vrijstaand: "Nee, halfopen",
     extras: ["Open haard", "Overdekt terras", "Petanque en badminton", "Gasbarbecue"],
     feit: "Ingericht als een oud jachtpaviljoen. Twee honden mogen mee (€25 per hond).",
     prijs: "",
@@ -207,6 +208,12 @@ function prijsInfo(h) {
 // Standaard opmerkingen in ronde 1 (max 3 per huis, niet verplicht)
 const OPMERKINGEN = ["Te duur", "Te klein", "Liever 3 nachten", "Ziet er ongezellig uit", "Te ver rijden", "Mooie ligging", "Gezellige woonkamer", "Top prijs-kwaliteit", "Wellness top", "Geen open haard, jammer"];
 // Groot, opvallend prijslabel: totaal voor de hele woning + aantal nachten
+function letOp(h) {
+  return h.letop ? `<div class="letop">⚠️ ${esc(h.letop)}</div>` : "";
+}
+function specLijst(h) {
+  return [["Slaapkamers", h.slaapkamers], ["Badkamers", h.badkamers || "?"], ["Bedden", h.bedden], ["Open haard", h.haard], ["Vrijstaand", h.vrijstaand], ["Max. personen", h.personen], h.woonopp && ["Woonopp.", h.woonopp], h.perceel && ["Perceel", h.perceel], h.bouwjaar && ["Bouwjaar", h.bouwjaar], h.ligging && ["Ligging", h.ligging]].filter(Boolean);
+}
 function scoreBadge(h) {
   if (!h.score) return "";
   const m = h.score.match(/^([\d,]+)(?: \/ (\d+))?\s*\((\d+)/);
