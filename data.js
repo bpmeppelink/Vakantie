@@ -38,11 +38,14 @@ const HUIZEN = [
   {
     id: "ravir", nr: 1, naam: "À Ravir", plaats: "Manhay",
     kleur: "#e4572e",
-    highlight: "Sauna, biljart én kicker",
-    personen: "12", slaapkamers: "?", bedden: "?", haard: "?", vrijstaand: "Ja, te zien op de foto's",
-    extras: ["Sauna", "Biljart", "Kicker", "Hond mag mee"],
-    feit: "Ligt rustig aan de bosrand. Het biljarttoernooi is dus al geregeld.",
+    highlight: "Sauna, biljart, pingpong én kicker",
+    personen: "12", badkamers: "Minstens 2", slaapkamers: "6", bedden: "4 tweepersoons, 4 eenpersoons", haard: "Ja, houtkachel", vrijstaand: "Ja, te zien op de foto's",
+    extras: ["Sauna (4 pers.)", "Biljart, pingpong en kicker", "Tuin van 5000 m²", "Gemetselde BBQ"],
+    feit: "Rond terras in de tuin met tafel voor 12. Linnen zelf meenemen, één hond mag mee (€25).",
     prijs: "",
+    score: "8,7 (189 reviews)",
+    perceel: "Tuin van 5000 m²",
+    ligging: "Vlak bij het bos in Manhay, met poort en eigen parkeerplaats",
     url: "https://www.ardenneresidences.com/nl/bestemming/manhay/groepsaccommodatie-manhay/a-ravir/",
     fotos: arFotos("ardenne-residences-manhay-holiday-houses-a-ravir-BMAN-03")
   },
@@ -50,21 +53,31 @@ const HUIZEN = [
     id: "douce", nr: 2, naam: "Douce Heure", plaats: "Malmedy",
     kleur: "#2e86ab",
     highlight: "Binnenzwembad en sauna",
-    personen: "13", slaapkamers: "?", bedden: "?", haard: "?", vrijstaand: "Ja, te zien op de foto's",
-    extras: ["Binnenzwembad", "Sauna", "Kicker", "Uitzicht over de vallei"],
-    feit: "Het zwembad is binnen, dus ook in januari gewoon te gebruiken. Vlak bij de Hoge Venen.",
+    personen: "13", badkamers: "3, plus toilet", slaapkamers: "7, in twee delen", bedden: "5 tweepersoons, 2 eenpersoons, 1 stapelbed", haard: "Ja", vrijstaand: "Ja, te zien op de foto's",
+    extras: ["Binnenzwembad 27°C", "Infraroodsauna (6 pers.)", "Kicker", "Balkon met uitzicht"],
+    feit: "Let op, het huis heeft een deel voor 9 en een deel voor 4 personen. Tussen de delen, en naar zwembad en sauna, loop je via buiten. Geen huisdieren.",
     prijs: "",
+    bouwjaar: "1980",
+    woonopp: "310 m²",
+    perceel: "1500 m²",
+    score: "9,3 (11 reviews)",
+    ligging: "Rustig op de heuvel boven een klein dorp, 10 km van Malmedy en 20 km van de Hoge Venen",
     url: "https://www.ardenneresidences.com/nl/bestemming/malmedy/chalet-malmedy/douce-heure/",
     fotos: arFotos("ardenne-residences-malmedy-holiday-house-douce-heure---BMAL-14")
   },
   {
     id: "preforet", nr: 3, naam: "Préforêt", plaats: "Waimes",
     kleur: "#6a994e",
-    highlight: "Open haard en een enorme tuin",
-    personen: "14", slaapkamers: "?", bedden: "?", haard: "Ja", vrijstaand: "Lijkt van wel, check de site",
-    extras: ["Open haard", "Overdekt terras", "Petanquebaan", "Honden welkom"],
-    feit: "Landelijk huis aan de rand van het natuurpark Hoge Venen.",
+    highlight: "Open haard en een tuin van 2500 m²",
+    personen: "14", badkamers: "4, plus 2 toiletten", slaapkamers: "5", bedden: "2 tweepersoons, 8 eenpersoons, 2 slaapbanken", haard: "Ja", vrijstaand: "Nee, halfopen, de eigenaar woont in het rechterdeel",
+    extras: ["Open haard", "Overdekt terras", "Petanque en badminton", "Gasbarbecue"],
+    feit: "Ingericht als een oud jachtpaviljoen. Twee honden mogen mee (€25 per hond).",
     prijs: "",
+    bouwjaar: "Renovatie 2000",
+    woonopp: "250 m²",
+    perceel: "2500 m²",
+    score: "8,7 (40 reviews)",
+    ligging: "Landelijk aan de rand van natuurpark Hoge Venen",
     url: "https://www.ardenneresidences.com/nl/bestemming/waimes/vakantiehuis-waimes/preforet/",
     fotos: arFotos("ardenne-residences-waimes-holiday-house-preforet-BWAI-02")
   },
@@ -72,10 +85,14 @@ const HUIZEN = [
     id: "rotskam", nr: 4, naam: "Op de Rotskam", plaats: "Barvaux (Durbuy)",
     kleur: "#d1a10f",
     highlight: "Uitzicht over de vallei op een eigen landgoed",
-    personen: "12", slaapkamers: "5", bedden: "5 tweepersoons, 1 eenpersoons", haard: "Ja, houtkachel", vrijstaand: "Ja, vrij gelegen op eigen landgoed",
+    personen: "12", badkamers: "5", slaapkamers: "5", bedden: "5 tweepersoons (180 cm), 2 eenpersoons", haard: "Ja, houtkachel", vrijstaand: "Ja, vrij gelegen",
     extras: ["5 badkamers", "Houtkachel", "Speelruimte", "Landgoed van 1 hectare"],
-    feit: "Zes toiletten, dus nooit meer wachten. De golfbaan van Durbuy ligt op 1 km.",
+    feit: "Topklasse volgens de verhuurder, 100% privacy. Twee honden mogen mee.",
     prijs: "",
+    perceel: "10.000 m²",
+    score: "9,1 (36 reviews)",
+    ligging: "Vrij in een natuurgebied, uitzicht over de vallei en eigen bos, golf op 1 km",
+    woonopp: "Living 65 m²",
     url: "https://www.villa-ardennen.nl/vakantiehuis/barvaux-69403",
     fotos: vaFotos("vakantiewoning/789", ["200", "214", "211", "182", "208", "189", "193", "ar4small", "190", "191", "192", "194", "195", "196", "197", "198", "199", "ar47", "213", "183", "184", "185", "186", "170", "171", "172", "173", "175", "176", "177", "178", "179", "180", "181", "187", "188", "212", "202", "203", "204", "205", "206", "207", "209"].map(f => (f.startsWith("ar") ? f : "VillaArdennen_WingmanAgency_EviBoonen_V1_Gecomprimeerd-" + f) + ".jpg"))
   },
@@ -83,10 +100,12 @@ const HUIZEN = [
     id: "maredsous", nr: 5, naam: "Villa Maredsous", plaats: "Vallée de la Molignée",
     kleur: "#3d5a80",
     highlight: "Eigen bioscoop met echte bioscoopstoelen",
-    personen: "14", slaapkamers: "6", bedden: "14 eenpersoonsbedden", haard: "Ja, houtkachel", vrijstaand: "Ja, op een eigen landgoed",
+    personen: "14", badkamers: "5, plus wastafel op elke kamer", slaapkamers: "6", bedden: "14 eenpersoons, geen tweepersoonsbedden (5 kamers met 2, 1 kamer met 4)", haard: "Ja, houtkachel", vrijstaand: "Ja, op een eigen landgoed",
     extras: ["Privébioscoop", "Tafeltennis", "Houtkachel", "5 badkamers"],
-    feit: "De Abdij van Maredsous, bekend van het bier, ligt om de hoek.",
+    feit: "Eigen bioscoop en een eettafel voor 14. Twee honden mogen mee. Abdij van Maredsous om de hoek.",
     prijs: "",
+    score: "8,8 (4 reviews)",
+    ligging: "Royaal landgoed midden in de natuur bij Maredsous, Vallée de la Molignée",
     url: "https://www.villa-ardennen.nl/vakantiehuis/maredsous55371",
     fotos: vaFotos("vakantiewoning/808", ["2", "25", "29", "4", "30", "31", "32", "26", "28", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "27", "36", "35", "33", "34", "1", "5", "3"].map(f => "VillaArdennen(Dag3Villa2)_WingmanAgency_SenneLories_V1-" + f + ".jpg"))
   },
@@ -94,10 +113,13 @@ const HUIZEN = [
     id: "warizy", nr: 6, naam: "Villa Warizy", plaats: "Warizy (Rendeux)",
     kleur: "#5f0f40",
     highlight: "Sauna en open haard, 100 meter van het bos",
-    personen: "10", slaapkamers: "5", bedden: "?", haard: "Ja", vrijstaand: "Waarschijnlijk, check de site",
+    personen: "10", badkamers: "4", slaapkamers: "5", bedden: "?", haard: "Ja", vrijstaand: "Waarschijnlijk, check de site",
     extras: ["Sauna", "Open haard", "4 badkamers", "Hond mag mee"],
     feit: "250 m² en gasten geven het een 4,1 uit 140 beoordelingen. La Roche-en-Ardenne ligt om de hoek.",
     prijs: "",
+    woonopp: "250 m²",
+    score: "4,1 / 5 (140 reviews)",
+    ligging: "Op 100 m van het bos, vlak bij La Roche-en-Ardenne",
     url: "https://www.belvilla.nl/be/100002843/?checkin=22%2F01%2F2027&checkout=25%2F01%2F2027",
     fotos: vrFotos("77000000/76130000/76122000/76121908", [["67ec21fa.jpg", "Buitenkant"], ["48dd2cf8.jpg", "Woonkamer"], ["aaef52c4.jpg", "Open haard"], ["83b93fd0.jpg", "Slaapkamer"], ["0bce21f4.jpg", "Entree"]]).concat(bvFotos("100002843", ["58891_lsr_2016092036998565424.jpg", "58891_lsr_2016092036970258851.jpg", "58891_lsr_2013052924529559919.jpg"]))
   },
@@ -105,10 +127,12 @@ const HUIZEN = [
     id: "lierneux", nr: 7, naam: "Heuvelverblijf met vijver", plaats: "Lierneux",
     kleur: "#0f4c5c",
     highlight: "Speelkamer met biljart, airhockey, tafelvoetbal en tafeltennis",
-    personen: "9", slaapkamers: "5", bedden: "?", haard: "Ja", vrijstaand: "Waarschijnlijk, check de site",
+    personen: "9", badkamers: "4", slaapkamers: "5", bedden: "?", haard: "Ja", vrijstaand: "Waarschijnlijk, check de site",
     extras: ["Biljart en airhockey", "Open haard", "Tuin met vijver", "4 badkamers"],
     feit: "400 m² op een heuvel met uitzicht op Baneux. De Baraque de Fraiture ligt op 5 km.",
     prijs: "",
+    woonopp: "400 m²",
+    ligging: "Op een heuvel met uitzicht op Baneux, 5 km van de Baraque de Fraiture",
     url: "https://www.belvilla.nl/be/100017903/?checkin=22%2F01%2F2027&checkout=25%2F01%2F2027",
     fotos: vrFotos("66000000/65570000/65569800/65569745", [["a7c70b46.jpg", "Buitenkant"], ["26f02157.jpg", "Woonkamer"], ["c034dd48.jpg", "Woonkamer"], ["bf2f4f43.jpg", "Keuken"], ["329cc7cf.jpg", "Tuin met vijver"]]).concat(bvFotos("100017903", ["214741_lsr_20140410539674472005.jpg", "214741_lsr_2014032730696677834.jpg", "214741_lsr_2014032730710957923.jpg"]))
   }
@@ -182,6 +206,11 @@ function prijsInfo(h) {
 // Standaard opmerkingen in ronde 1 (max 3 per huis, niet verplicht)
 const OPMERKINGEN = ["Te duur", "Te klein", "Liever 3 nachten", "Ziet er ongezellig uit", "Te ver rijden", "Mooie ligging", "Gezellige woonkamer", "Top prijs-kwaliteit", "Wellness top", "Geen open haard, jammer"];
 // Groot, opvallend prijslabel: totaal voor de hele woning + aantal nachten
+function scoreBadge(h) {
+  if (!h.score) return "";
+  const m = h.score.match(/^([\d,]+(?: \/ 5)?)\s*\((\d+)/);
+  return `<span class="score">★ ${m ? m[1] : h.score}${m ? `<small>${m[2]} reviews</small>` : ""}</span>`;
+}
 function prijsLabel(h) {
   const p = prijsInfo(h);
   if (!p) return `<span class="pl onbekend">Prijs onbekend</span>`;

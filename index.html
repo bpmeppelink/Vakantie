@@ -6,7 +6,7 @@
 <title>Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=34">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -56,6 +56,18 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .collage .nummer { position: absolute; top: 14px; left: 14px; z-index: 2; font-family: Bungee; font-size: 1.2em; background: var(--geel); color: #1b1300; padding: 6px 16px; border-radius: 999px; }
 .collage .teller { position: absolute; right: 12px; bottom: 12px; z-index: 2; background: rgba(5, 25, 18, .85); padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: .85em; }
 .feit.geld b { color: var(--geel); }
+.score { display: inline-flex; align-items: baseline; gap: 8px; vertical-align: middle; font-family: Figtree, sans-serif; font-weight: 800; font-size: .45em; background: var(--geel); color: #1b1300; padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
+.score small { font-size: .6em; font-weight: 700; opacity: .75; }
+.feiten.f3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.feiten.f3 .feit { padding: 6px 10px !important; border-radius: 10px; }
+.feiten.f3 .feit b { font-size: .98em !important; line-height: 1.2; }
+.feiten.f3 .feit span { font-size: .72em; }
+.feiten.f3 .feit.breed { grid-column: 1 / -1; }
+.feiten.f3 .feit.onb b { font-size: .85em !important; }
+.huis .info .extras .pill { padding: 4px 11px; font-size: .85em; }
+.huis .info .wist { font-size: .85em; }
+.huis .info h2 { font-size: clamp(30px, 3vw, 64px); }
+.huis .info .hl { font-size: 1.2em; }
 .nb { display: inline-block; font-family: Bungee, sans-serif; font-size: .8em; padding: 4px 12px; border-radius: 8px; vertical-align: middle; white-space: nowrap; }
 .nb.n3 { background: var(--groen); color: #052016; }
 .nb.n2 { background: var(--koraal); color: #2a0a00; }
@@ -251,8 +263,8 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=30"></script>
-<script src="net.js?v=30"></script>
+<script src="data.js?v=34"></script>
+<script src="net.js?v=34"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -591,6 +603,7 @@ document.addEventListener("keydown", e => {
 // ---------- weergave ----------
 function feit(label, waarde, breed) {
   const onb = waarde === "?";
+  if (label === "Vrijstaand" && /^Nee/.test(waarde)) return `<div class="feit${breed ? " breed" : ""}"><span>${label}</span><b style="color:var(--koraal)">${esc(waarde)}</b></div>`;
   return `<div class="feit${breed ? " breed" : ""}${onb ? " onb" : ""}"><span>${label}</span><b>${onb ? "Staat niet op de site" : esc(waarde)}</b></div>`;
 }
 function prijsFeiten(h) {
@@ -646,15 +659,17 @@ function renderHuis() {
     </div>
     <div class="info rijs">
       <div class="plaats">${esc(h.plaats)}</div>
-      <h2>${esc(h.naam)}</h2>
+      <h2>${esc(h.naam)} ${scoreBadge(h)}</h2>
       <div class="prijs-top">${prijsLabel(h)}${prijsInfo(h) ? `<small>${esc(prijsInfo(h).periode)}${prijsInfo(h).afwijkend ? "" : ", hele woning"}</small>` : ""}${prijsInfo(h) && prijsInfo(h).noot ? `<small class="${prijsInfo(h).afwijkend ? "let" : ""}">${esc(prijsInfo(h).noot)}</small>` : ""}</div>
       <div class="hl">${esc(h.highlight)}</div>
-      <div class="feiten">
-        ${feit("Max. personen", h.personen)}${feit("Slaapkamers", h.slaapkamers)}
+      <div class="feiten f3">
+        ${feit("Slaapkamers", h.slaapkamers)}${feit("Badkamers", h.badkamers || "?")}${feit("Open haard", h.haard)}
         ${feit("Bedden", h.bedden, true)}
-        ${feit("Open haard", h.haard)}${feit("Vrijstaand", h.vrijstaand)}
+        ${feit("Vrijstaand", h.vrijstaand, h.vrijstaand.length > 26)}${feit("Max. personen", h.personen)}
+        ${h.bouwjaar ? feit("Bouwjaar", h.bouwjaar) : ""}${h.woonopp ? feit("Woonopp.", h.woonopp) : ""}${h.perceel ? feit("Perceel", h.perceel) : ""}
+        ${h.ligging ? feit("Ligging", h.ligging, true) : ""}
       </div>
-      <div class="extras">${h.extras.map(x => `<span class="pill">${esc(x)}</span>`).join("")}</div>
+      ${h.ligging ? "" : `<div class="extras">${h.extras.map(x => `<span class="pill">${esc(x)}</span>`).join("")}</div>`}
       <div class="wist">${esc(h.feit)}</div>
       ${h.prijs ? `<div class="prijs dim">${esc(h.prijs)}</div>` : ""}
     </div>
