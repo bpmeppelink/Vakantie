@@ -39,7 +39,7 @@ const HUIZEN = [
     id: "ravir", nr: 1, naam: "À Ravir", plaats: "Manhay",
     kleur: "#e4572e",
     highlight: "Sauna, biljart én kicker",
-    personen: "12", slaapkamers: "?", bedden: "?", haard: "?", vrijstaand: "?",
+    personen: "12", slaapkamers: "?", bedden: "?", haard: "?", vrijstaand: "Ja, te zien op de foto's",
     extras: ["Sauna", "Biljart", "Kicker", "Hond mag mee"],
     feit: "Ligt rustig aan de bosrand. Het biljarttoernooi is dus al geregeld.",
     prijs: "",
@@ -50,7 +50,7 @@ const HUIZEN = [
     id: "douce", nr: 2, naam: "Douce Heure", plaats: "Malmedy",
     kleur: "#2e86ab",
     highlight: "Binnenzwembad en sauna",
-    personen: "13", slaapkamers: "?", bedden: "?", haard: "?", vrijstaand: "?",
+    personen: "13", slaapkamers: "?", bedden: "?", haard: "?", vrijstaand: "Ja, te zien op de foto's",
     extras: ["Binnenzwembad", "Sauna", "Kicker", "Uitzicht over de vallei"],
     feit: "Het zwembad is binnen, dus ook in januari gewoon te gebruiken. Vlak bij de Hoge Venen.",
     prijs: "",
@@ -61,7 +61,7 @@ const HUIZEN = [
     id: "preforet", nr: 3, naam: "Préforêt", plaats: "Waimes",
     kleur: "#6a994e",
     highlight: "Open haard en een enorme tuin",
-    personen: "14", slaapkamers: "?", bedden: "?", haard: "Ja", vrijstaand: "?",
+    personen: "14", slaapkamers: "?", bedden: "?", haard: "Ja", vrijstaand: "Lijkt van wel, check de site",
     extras: ["Open haard", "Overdekt terras", "Petanquebaan", "Honden welkom"],
     feit: "Landelijk huis aan de rand van het natuurpark Hoge Venen.",
     prijs: "",
@@ -83,7 +83,7 @@ const HUIZEN = [
     id: "sophie", nr: 5, naam: "Sophie", plaats: "Coo (Stavelot)",
     kleur: "#8e5572",
     highlight: "Jacuzzi het hele jaar plus Finse sauna",
-    personen: "9", slaapkamers: "5", bedden: "3 tweepersoons, 3 eenpersoons", haard: "Ja, houtkachel", vrijstaand: "?",
+    personen: "9", slaapkamers: "5", bedden: "3 tweepersoons, 3 eenpersoons", haard: "Ja, houtkachel", vrijstaand: "Ja, te zien op de foto's",
     extras: ["Jacuzzi", "Finse sauna", "Houtkachel", "Zwembad (alleen zomer)"],
     feit: "Om de hoek van de watervallen van Coo. Beddengoed zelf meenemen.",
     prijs: "",
@@ -94,7 +94,7 @@ const HUIZEN = [
     id: "rotskam", nr: 6, naam: "Op de Rotskam", plaats: "Barvaux (Durbuy)",
     kleur: "#d1a10f",
     highlight: "Uitzicht over de vallei op een eigen landgoed",
-    personen: "12", slaapkamers: "5", bedden: "5 tweepersoons, 1 eenpersoons", haard: "Ja, houtkachel", vrijstaand: "Ja",
+    personen: "12", slaapkamers: "5", bedden: "5 tweepersoons, 1 eenpersoons", haard: "Ja, houtkachel", vrijstaand: "Ja, vrij gelegen op eigen landgoed",
     extras: ["5 badkamers", "Houtkachel", "Speelruimte", "Landgoed van 1 hectare"],
     feit: "Zes toiletten, dus nooit meer wachten. De golfbaan van Durbuy ligt op 1 km.",
     prijs: "",
@@ -105,7 +105,7 @@ const HUIZEN = [
     id: "maredsous", nr: 7, naam: "Villa Maredsous", plaats: "Vallée de la Molignée",
     kleur: "#3d5a80",
     highlight: "Eigen bioscoop met echte bioscoopstoelen",
-    personen: "14", slaapkamers: "6", bedden: "14 eenpersoonsbedden", haard: "Ja, houtkachel", vrijstaand: "?",
+    personen: "14", slaapkamers: "6", bedden: "14 eenpersoonsbedden", haard: "Ja, houtkachel", vrijstaand: "Ja, op een eigen landgoed",
     extras: ["Privébioscoop", "Tafeltennis", "Houtkachel", "5 badkamers"],
     feit: "De Abdij van Maredsous, bekend van het bier, ligt om de hoek.",
     prijs: "",
@@ -113,46 +113,24 @@ const HUIZEN = [
     fotos: vaFotos("vakantiewoning/808", ["2", "25", "29", "4", "30", "31", "32", "26", "28", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "27", "36", "35", "33", "34", "1", "5", "3"].map(f => "VillaArdennen(Dag3Villa2)_WingmanAgency_SenneLories_V1-" + f + ".jpg"))
   },
   {
-    id: "vresse", nr: 8, naam: "Luxe villa Chairière", plaats: "Vresse-sur-Semois",
-    kleur: "#1b998b",
-    highlight: "Twee sauna's, hottub, jacuzzi, biljart en een eigen bar",
-    personen: "15", slaapkamers: "6, elk met eigen badkamer", bedden: "6 tweepersoons, 3 eenpersoons", haard: "Ja, twee haarden", vrijstaand: "Ja",
-    extras: ["Binnen- en buitensauna", "Hottub", "Biljart en karaoke", "Eigen bar"],
-    feit: "De Semois stroomt op 300 meter van de deur.",
-    prijs: "Ter vergelijking, weekend 8 t/m 10 jan kost €1.549 all-in. Borg €1.000.",
-    url: "https://www.ardennes-etape.nl/vakantiehuizen-ardennen/Vresse-sur-semois/Luxe-villa-Sauna-Jacuzzi-Zwembad-106995-01/",
-    fotos: aeFotos("Vresse-sur-semois/Luxe-villa-Sauna-Jacuzzi-Zwembad-106995-01", ["Maison_FicheV2-Luxe-villa-s-106995-01-Vresse-sur-semois-1430644-1L.jpg", "Maison_FicheV2Carre-Luxe-villa-s-106995-01-Vresse-sur-semois-1430593-1L.jpg", "Maison_FicheV2Carre-Luxe-villa-s-106995-01-Vresse-sur-semois-1430617-1L.jpg", "Maison_FicheV2Carre-Luxe-villa-s-106995-01-Vresse-sur-semois-1430658-1L.jpg", "Maison_FicheV2Carre-Luxe-villa-s-106995-01-Vresse-sur-semois-1430631-1L.jpg"])
-  },
-  {
-    id: "herbeumont", nr: 9, naam: "Cottage Herbeumont", plaats: "Herbeumont",
-    kleur: "#7a6c5d",
-    highlight: "Midden in het bos met uitzicht op de Semoisvallei",
-    personen: "12", slaapkamers: "6", bedden: "8 eenpersoons plus stapelbedden", haard: "Ja", vrijstaand: "Ja",
-    extras: ["Open haard", "Tuin van 1000 m²", "Petanque", "Hond mag mee"],
-    feit: "Let op: de eigenaar verhuurt aan families, een vriendengroep alleen na zijn akkoord.",
-    prijs: "Ter vergelijking, alleen vrijdag 22 t/m zondag 24 jan kost €1.936 all-in. Borg €800.",
-    url: "https://www.ardennes-etape.nl/vakantiehuizen-ardennen/Herbeumont/Cottage-107529-03/",
-    fotos: aeFotos("Herbeumont/Cottage-107529-03", ["Maison_FicheV2-Cottages-107529-03-Herbeumont-1512186-1L.jpg", "Maison_FicheV2Carre-Cottages-107529-03-Herbeumont-1512173-1L.jpg", "Maison_FicheV2Carre-Cottages-107529-03-Herbeumont-1512185-1L.jpg", "Maison_FicheV2Carre-Cottages-107529-03-Herbeumont-1512191-1L.jpg", "Maison_FicheV2Carre-Cottages-107529-03-Herbeumont-1512165-1L.jpg"])
-  },
-  {
-    id: "warizy", nr: 10, naam: "Villa Warizy", plaats: "Warizy (Rendeux)",
+    id: "warizy", nr: 8, naam: "Villa Warizy", plaats: "Warizy (Rendeux)",
     kleur: "#5f0f40",
     highlight: "Sauna en open haard, 100 meter van het bos",
-    personen: "10", slaapkamers: "5", bedden: "?", haard: "Ja", vrijstaand: "?",
+    personen: "10", slaapkamers: "5", bedden: "?", haard: "Ja", vrijstaand: "Waarschijnlijk, check de site",
     extras: ["Sauna", "Open haard", "4 badkamers", "Hond mag mee"],
     feit: "250 m² en gasten geven het een 4,1 uit 140 beoordelingen. La Roche-en-Ardenne ligt om de hoek.",
-    prijs: "Prijs met gratis annuleren tot 10 dec. en kortingscode BV2027. Zonder annuleren €831.",
+    prijs: "",
     url: "https://www.belvilla.nl/be/100002843/?checkin=22%2F01%2F2027&checkout=25%2F01%2F2027",
     fotos: vrFotos("77000000/76130000/76122000/76121908", [["67ec21fa.jpg", "Buitenkant"], ["48dd2cf8.jpg", "Woonkamer"], ["aaef52c4.jpg", "Open haard"], ["83b93fd0.jpg", "Slaapkamer"], ["0bce21f4.jpg", "Entree"]]).concat(bvFotos("100002843", ["58891_lsr_2016092036998565424.jpg", "58891_lsr_2016092036970258851.jpg", "58891_lsr_2013052924529559919.jpg"]))
   },
   {
-    id: "lierneux", nr: 11, naam: "Heuvelverblijf met vijver", plaats: "Lierneux",
+    id: "lierneux", nr: 9, naam: "Heuvelverblijf met vijver", plaats: "Lierneux",
     kleur: "#0f4c5c",
     highlight: "Speelkamer met biljart, airhockey, tafelvoetbal en tafeltennis",
-    personen: "9", slaapkamers: "5", bedden: "?", haard: "Ja", vrijstaand: "?",
+    personen: "9", slaapkamers: "5", bedden: "?", haard: "Ja", vrijstaand: "Waarschijnlijk, check de site",
     extras: ["Biljart en airhockey", "Open haard", "Tuin met vijver", "4 badkamers"],
     feit: "400 m² op een heuvel met uitzicht op Baneux. De Baraque de Fraiture ligt op 5 km.",
-    prijs: "Prijs met gratis annuleren tot 10 dec. en kortingscode BV2027. Zonder annuleren €813.",
+    prijs: "",
     url: "https://www.belvilla.nl/be/100017903/?checkin=22%2F01%2F2027&checkout=25%2F01%2F2027",
     fotos: vrFotos("66000000/65570000/65569800/65569745", [["a7c70b46.jpg", "Buitenkant"], ["26f02157.jpg", "Woonkamer"], ["c034dd48.jpg", "Woonkamer"], ["bf2f4f43.jpg", "Keuken"], ["329cc7cf.jpg", "Tuin met vijver"]]).concat(bvFotos("100017903", ["214741_lsr_20140410539674472005.jpg", "214741_lsr_2014032730696677834.jpg", "214741_lsr_2014032730710957923.jpg"]))
   }
@@ -204,31 +182,31 @@ const LIGGING = {
   lierneux: "Lierneux, België"
 };
 
-// ---------- Prijzen vrijdag 22 t/m maandag 25 januari 2027 (3 nachten) ----------
-// Vul per huis het TOTAALBEDRAG all-in in (huur + schoonmaak + energie + linnen enz.), zonder borg.
-// null = nog niet bekend. De prijs per nacht en per persoon rekent de quiz zelf uit.
+// ---------- Prijzen (totaal all-in, zonder borg) ----------
+// nachten: 2 = vrijdag t/m zondag, 3 = vrijdag t/m maandag. afwijkend: prijs geldt voor andere data dan 22 januari.
 const PERSONEN = 5;
-const NACHTEN = 3;
-const PRIJS_3N = {
-  ravir: null,
-  douce: null,
-  preforet: null,
-  lupo: null,
-  sophie: null,
-  rotskam: null,
-  maredsous: null,
-  vresse: null,
-  herbeumont: null,
-  warizy: 872,
-  lierneux: 854
+const PRIJZEN = {
+  ravir: { totaal: 901.08, nachten: 2, periode: "vr 22 t/m zo 24 jan", noot: "Berekend voor 6 personen." },
+  douce: { totaal: 1513.90, nachten: 2, periode: "vr 22 t/m zo 24 jan", noot: "Berekend voor 6 personen." },
+  preforet: { totaal: 976.90, nachten: 2, periode: "vr 22 t/m zo 24 jan", noot: "Berekend voor 6 personen." },
+  lupo: { totaal: 901.90, nachten: 2, periode: "vr 11 t/m zo 13 dec", afwijkend: true, noot: "Let op, dit is de prijs voor 11 t/m 13 december, met €130 lastminutekorting. Januari nog opzoeken." },
+  sophie: { totaal: 1041.90, nachten: 3, periode: "vr 22 t/m ma 25 jan", noot: "Borg €1.000 vooraf aan de eigenaar. Linnen zelf meenemen." },
+  rotskam: { totaal: 1440.90, nachten: 3, periode: "vr 22 t/m ma 25 jan", noot: "Borg €600. Linnen zelf meenemen." },
+  maredsous: { totaal: 1475.90, nachten: 3, periode: "vr 22 t/m ma 25 jan", noot: "Energie komt er nog bij, verrekend met de borg van €900. Linnen zelf meenemen." },
+  warizy: { totaal: 872, nachten: 3, periode: "vr 22 t/m ma 25 jan", noot: "Met gratis annuleren tot 10 dec. en kortingscode BV2027." },
+  lierneux: { totaal: 854, nachten: 3, periode: "vr 22 t/m ma 25 jan", noot: "Met gratis annuleren tot 10 dec. en kortingscode BV2027." }
 };
 
-HUIZEN.forEach(h => { h.kaart = LIGGING[h.id]; h.totaal = PRIJS_3N[h.id]; });
+HUIZEN.forEach(h => { h.kaart = LIGGING[h.id]; h.prijsData = PRIJZEN[h.id] || null; });
 
 function euro(n) { return "€" + Math.round(n).toLocaleString("nl-NL"); }
 function prijsInfo(h) {
-  if (h.totaal == null) return null;
-  return { totaal: euro(h.totaal), nacht: euro(h.totaal / NACHTEN), pp: euro(h.totaal / PERSONEN) };
+  const p = h.prijsData;
+  if (!p) return null;
+  return { totaal: euro(p.totaal), nachten: p.nachten, nachtTekst: p.nachten + " nachten", periode: p.periode, pp: euro(p.totaal / PERSONEN), nacht: euro(p.totaal / p.nachten), noot: p.noot || "", afwijkend: !!p.afwijkend };
+}
+function nachtBadge(p, klein) {
+  return `<span class="nb n${p.nachten}${klein ? " klein" : ""}">${p.nachten} nachten</span>`;
 }
 function kaartEmbed(h) { return "https://maps.google.com/maps?q=" + encodeURIComponent(h.kaart) + "&z=10&output=embed"; }
 function kaartLink(h) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(h.kaart); }
