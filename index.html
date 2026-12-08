@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>De Ardennen Quiz</title>
+<title>Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -228,14 +228,14 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 </style>
 </head>
 <body>
-<div id="app"><main class="scherm" id="scherm"><h1 class="show">De Ardennen Quiz</h1><p class="dim">Laden…</p></main></div>
+<div id="app"><main class="scherm" id="scherm"><h1 class="show">Ardennen Showdown</h1><p class="dim">Laden…</p></main></div>
 <div class="balk" id="balk"></div>
 <div class="confetti" id="confetti"></div>
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=23"></script>
-<script src="net.js?v=23"></script>
+<script src="data.js?v=24"></script>
+<script src="net.js?v=24"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -592,7 +592,7 @@ function renderLobby() {
   const namen = Object.values(S.spelers);
   return `<section class="lobby">
     <div>
-      <h1><span>Welkom bij</span>De Ardennen Quiz</h1>
+      <h1><span>Welkom bij de</span>Ardennen Showdown</h1>
       <p class="sub">22 t/m 25 januari 2027. ${HUIZEN.length} huizen, drie rondes en maar één winnaar.</p>
       <p class="dim" style="font-size:1.15em">Scan de code met je telefoon, vul je naam in en stem mee. De beste huizen gaan door naar de finale.</p>
       <div class="spelers">${namen.length ? namen.map(n => `<span class="pill pop">${esc(n)}</span>`).join("") : `<span class="dim">Nog niemand binnen…</span>`}</div>

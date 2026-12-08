@@ -1,4 +1,4 @@
-# De Ardennen Quiz
+# Ardennen Showdown
 
 Quiz om met de vriendengroep het huis voor 22 t/m 25 januari 2027 te kiezen.
 
