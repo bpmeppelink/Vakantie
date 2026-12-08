@@ -7,7 +7,7 @@
 <title>Stem mee, Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=41">
+<link rel="stylesheet" href="style.css?v=44">
 <style>
 body { padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
@@ -114,6 +114,12 @@ label { font-weight: 700; display: grid; gap: 6px; }
 .strip div { flex: none; width: 42%; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; scroll-snap-align: start; background: var(--panel); position: relative; }
 .strip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hl { color: var(--geel); font-weight: 800; font-size: 19px; line-height: 1.25; }
+.etel { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; align-items: center; background: var(--panel); border-radius: 16px; padding: 8px; color: var(--ink); text-decoration: none; }
+.etel .ft { position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--panel2); }
+.etel .ft img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.etel .ft span { position: absolute; left: 6px; top: 6px; font-family: Bungee; background: var(--geel); color: #1b1300; border-radius: 8px; padding: 0 .35em; }
+.etel b { font-size: 17px; }
+.etel .pl { font-size: 15px; }
 .sterbalk { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: linear-gradient(180deg, rgba(11,42,32,0), var(--bg) 18px); padding: 22px max(14px, calc((100vw - 560px) / 2 + 14px)) max(12px, env(safe-area-inset-bottom)); }
 .sterbalk p { margin: 0 0 8px; text-align: center; font-weight: 800; color: var(--geel); font-size: 14px; }
 .sterbalk .sterren button { min-height: 70px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
@@ -143,8 +149,8 @@ a { color: var(--geel); }
 <main id="m"><p class="dim">Laden…</p></main>
 
 <script src="lib/mqtt.min.js"></script>
-<script src="data.js?v=41"></script>
-<script src="net.js?v=41"></script>
+<script src="data.js?v=44"></script>
+<script src="net.js?v=44"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -457,7 +463,7 @@ function renderInner() {
     m.innerHTML = `<div class="blok"><div class="groot-tekst pop" style="font-family:Bungee;font-size:22px;color:var(--geel)">De winnaar is</div>
       <h1>${esc(h.naam)}</h1>${prijsLabel(h).replace('class="pl"', 'class="pl groot"')}<a class="groot" href="${h.url}" target="_blank" rel="noopener" style="display:grid;place-items:center;min-height:64px;border-radius:999px;background:var(--geel);color:#1b1300;font-weight:800;font-size:19px;text-decoration:none;box-shadow:0 0 0 4px rgba(255,209,102,.3)">Direct boeken op de site</a>${swipe(h, "")}<div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>
       <div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border-radius:16px;padding:10px"><img src="img/manfred.jpg" alt="Manny" style="width:96px;border-radius:12px;display:block"><div><b>„Viel Spaß, meine Herren!”</b><div class="dim">Manny geeft zijn zegen.</div></div></div>
-      <a class="groot" href="${h.url}" target="_blank" rel="noopener" style="display:grid;place-items:center;min-height:64px;border-radius:999px;background:var(--geel);color:#1b1300;font-weight:800;font-size:19px;text-decoration:none;box-shadow:0 0 0 4px rgba(255,209,102,.3)">Direct boeken op de site</a></div>`;
+      <a class="groot" href="${h.url}" target="_blank" rel="noopener" style="display:grid;place-items:center;min-height:64px;border-radius:999px;background:var(--geel);color:#1b1300;font-weight:800;font-size:19px;text-decoration:none;box-shadow:0 0 0 4px rgba(255,209,102,.3)">Direct boeken op de site</a>${(st.eind || []).length ? `<h2 style="margin:10px 0 0">De top ${st.eind.length}</h2><p class="dim" style="margin:0">Tik op een huis om het te bekijken op de site.</p>${st.eind.filter(id => H[id]).map((id, i) => `<a class="etel" href="${H[id].url}" target="_blank" rel="noopener"><div class="ft">${img(H[id].fotos[0])}<span>${i + 1}</span></div><div><b>${esc(H[id].naam)}</b><div class="dim">${esc(H[id].plaats)}</div>${prijsLabel(H[id])}</div></a>`).join("")}` : ""}</div>`;
     koppelSwipe(m);
   }
 }
