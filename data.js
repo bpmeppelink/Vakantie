@@ -188,7 +188,7 @@ const PERSONEN = 5;
 const PRIJZEN = {
   ravir: { totaal: 901.08, nachten: 2, periode: "vr 22 t/m zo 24 jan", noot: "Berekend voor 6 personen." },
   douce: { totaal: 1513.90, nachten: 2, periode: "vr 22 t/m zo 24 jan", noot: "Berekend voor 6 personen." },
-  preforet: { totaal: 976.90, nachten: 2, periode: "vr 22 t/m zo 24 jan", noot: "Berekend voor 6 personen." },
+  preforet: { totaal: 1320.20, nachten: 3, periode: "vr 21 t/m ma 24 jan 2028", afwijkend: true, noot: "Let op, dit is de prijs voor januari 2028, niet 2027." },
   lupo: { totaal: 901.90, nachten: 2, periode: "vr 11 t/m zo 13 dec", afwijkend: true, noot: "Let op, dit is de prijs voor 11 t/m 13 december, met €130 lastminutekorting. Januari nog opzoeken." },
   sophie: { totaal: 1041.90, nachten: 3, periode: "vr 22 t/m ma 25 jan", noot: "Borg €1.000 vooraf aan de eigenaar. Linnen zelf meenemen." },
   rotskam: { totaal: 1440.90, nachten: 3, periode: "vr 22 t/m ma 25 jan", noot: "Borg €600. Linnen zelf meenemen." },
