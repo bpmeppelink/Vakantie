@@ -7,7 +7,7 @@
 <title>Stem mee, Ardennen Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <style>
 body { padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
@@ -111,8 +111,8 @@ a { color: var(--geel); }
 <main id="m"><p class="dim">Laden…</p></main>
 
 <script src="lib/mqtt.min.js"></script>
-<script src="data.js?v=20"></script>
-<script src="net.js?v=20"></script>
+<script src="data.js?v=21"></script>
+<script src="net.js?v=21"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -390,7 +390,8 @@ function render() {
     const h = H[st.winnaar];
     m.innerHTML = `<div class="blok"><div class="groot-tekst pop" style="font-family:Bungee;font-size:22px;color:var(--geel)">De winnaar is</div>
       ${swipe(h, "")}<h1>${esc(h.naam)}</h1><div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>
-      <a href="${h.url}" target="_blank" rel="noopener">Bekijk het huis op de site</a></div>`;
+      <div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border-radius:16px;padding:10px"><img src="img/manfred.jpg" alt="Manfred" style="width:96px;border-radius:12px;display:block"><div><b>„Viel Spaß, meine Herren!”</b><div class="dim">Manfred geeft zijn zegen.</div></div></div>
+      <a class="groot" href="${h.url}" target="_blank" rel="noopener" style="display:grid;place-items:center;min-height:58px;border-radius:999px;background:var(--geel);color:#1b1300;font-weight:800;text-decoration:none">Direct boeken op de site</a></div>`;
     koppelSwipe(m);
   }
 }

@@ -6,7 +6,7 @@
 <title>De Ardennen Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -185,6 +185,13 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .winnaar h1 { font-size: clamp(54px, 7.5vw, 160px); }
 .winnaar .stats { display: flex; flex-wrap: wrap; gap: 10px; font-size: 1.15em; }
 .winnaar a { color: var(--geel); font-weight: 800; }
+.manfred { position: absolute; right: 4vw; bottom: 110px; z-index: 3; width: clamp(220px, 24vw, 440px); animation: opkomst 1s 1.2s cubic-bezier(.2, 1.3, .4, 1) both; }
+.manfred img { width: 100%; display: block; border-radius: 28px; box-shadow: 0 30px 70px rgba(0, 0, 0, .55); border: 6px solid var(--ink); }
+.manfred .ballon { position: absolute; left: -62%; top: 6%; width: 70%; background: var(--ink); color: #12221b; font-weight: 800; font-size: clamp(18px, 1.6vw, 30px); line-height: 1.2; padding: .7em .9em; border-radius: 22px; box-shadow: 0 14px 40px rgba(0, 0, 0, .4); animation: pop .5s 2.1s cubic-bezier(.2, 1.4, .4, 1) both; }
+.manfred .ballon::after { content: ""; position: absolute; right: -16px; top: 30%; border: 12px solid transparent; border-left: 20px solid var(--ink); }
+.manfred .ballon small { display: block; font-size: .65em; color: #3c5a4c; margin-top: .3em; }
+@keyframes opkomst { from { transform: translateY(60%) rotate(8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0 34px; border-radius: 999px; background: var(--geel); color: #1b1300 !important; font-weight: 800; font-size: 1.3em; text-decoration: none; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
 .confetti i { position: absolute; top: -20px; width: 12px; height: 18px; border-radius: 3px; animation: val linear forwards; }
 @keyframes val { to { transform: translateY(110vh) rotate(720deg); } }
@@ -207,8 +214,8 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=20"></script>
-<script src="net.js?v=20"></script>
+<script src="data.js?v=21"></script>
+<script src="net.js?v=21"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -641,7 +648,9 @@ function renderWinnaar() {
     <div class="hl" style="font-size:1.6em;font-weight:800">${esc(h.highlight)}</div>
     <div class="stats"><span class="pill">${esc(h.plaats)}</span><span class="pill">${esc(h.personen)} personen</span>${h.slaapkamers !== "?" ? `<span class="pill">${esc(h.slaapkamers)} slaapkamers</span>` : ""}${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}</div>
     <p style="font-size:1.3em">${prijsInfo(h) ? `${prijsInfo(h).totaal} ${nachtBadge(prijsInfo(h), true)} <br>voor de hele woning, ${esc(prijsInfo(h).periode)}.` : ""}</p>
-    <p><a href="${h.url}" target="_blank" rel="noopener">Bekijk en boek op de site</a></p></div>
+    <p><a class="boek" href="${h.url}" target="_blank" rel="noopener">Direct boeken op de site</a></p>
+    <p class="dim" style="margin:0;word-break:break-all;font-size:.85em">${esc(h.url.replace(/^https?:\/\//, "").split("?")[0])}</p></div>
+    <div class="manfred"><div class="ballon">${esc(h.naam)} hat meinen Segen. Viel Spaß, meine Herren!<small>Manfred</small></div><img src="img/manfred.jpg" alt="Manfred steekt zijn duim op"></div>
   </section>`;
 }
 function rangVan(id) { const i = (S.uitslag[1] || []).findIndex(x => x.id === id); return i + 1; }
