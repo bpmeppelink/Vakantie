@@ -6,7 +6,7 @@
 <title>Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=40">
+<link rel="stylesheet" href="style.css?v=41">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -37,10 +37,16 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .spelers .pill { font-size: 1.3em; padding: 10px 22px; background: var(--geel); color: #1b1300; }
 
 /* ronde intro */
-.intro { min-height: calc(100vh - 160px); display: grid; place-content: center; text-align: center; gap: .6em; }
-.intro .nr { font-family: Bungee; font-size: clamp(60px, 12vw, 240px); color: var(--geel); line-height: .9; }
+.intro { min-height: calc(100vh - 160px); display: grid; place-content: center; text-align: center; gap: .5em; }
+.intro .nr { font-family: Bungee; font-size: clamp(56px, 9vw, 190px); color: var(--geel); line-height: .9; }
 .intro h2 { font-size: clamp(32px, 4.5vw, 90px); }
 .intro p { font-size: 1.6em; margin: 0; }
+.introaftel { display: grid; justify-items: center; gap: 14px; margin-top: .6em; }
+.introaftel span { font-size: 1.6em; font-weight: 800; }
+.introaftel .klok { position: relative; top: auto; right: auto; width: clamp(180px, 15vw, 300px); }
+.introaftel .klok b { font-size: clamp(80px, 7vw, 150px); color: var(--geel); }
+.tel { animation: tel .5s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes tel { from { transform: scale(1.5); opacity: .4; } to { transform: scale(1); opacity: 1; } }
 
 /* huis */
 .huis { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 2vw; min-height: calc(100vh - 170px); }
@@ -272,8 +278,8 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=40"></script>
-<script src="net.js?v=40"></script>
+<script src="data.js?v=41"></script>
+<script src="net.js?v=41"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -505,7 +511,9 @@ function klokLus() {
   if (passief) return;
   if (S.fase === "intro" && S.introEind) {
     const r = S.introEind - Date.now(), ik = document.getElementById("introKlok");
-    if (ik) ik.textContent = Math.max(0, Math.ceil(r / 1000));
+    const sec = Math.max(0, Math.ceil(r / 1000));
+    if (ik && ik.textContent !== String(sec)) { ik.textContent = sec; ik.classList.remove("tel"); void ik.offsetWidth; ik.classList.add("tel"); }
+    const ring = document.getElementById("introRing"); if (ring) ring.setAttribute("stroke-dashoffset", (326.7 * (1 - Math.max(0, r) / (INTROTIJD * 1000))).toFixed(1));
     if (r <= 0) { S.introEind = null; volgende(true); }
     return;
   }
@@ -653,7 +661,8 @@ function renderIntro() {
     <h2 class="rijs">${R.titel}</h2>
     <p class="rijs" style="color:var(--geel);font-weight:800">${R.uitleg} op je telefoon</p>
     <p class="dim rijs">${tekst}</p>
-    <p class="rijs" style="font-size:1.4em;font-weight:800">${S.ronde === 1 ? "Het eerste huis komt over" : S.ronde === 2 ? "Het eerste duel begint over" : "Stemmen begint over"} <span id="introKlok" style="font-family:Bungee;color:var(--geel);font-size:1.6em">${INTROTIJD}</span></p>
+    <div class="introaftel rijs"><span>${S.ronde === 1 ? "Het eerste huis komt over" : S.ronde === 2 ? "Het eerste duel begint over" : "Stemmen begint over"}</span>
+      <div class="klok intro-klok"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="ring" id="introRing" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><b id="introKlok">${INTROTIJD}</b></div></div>
   </section>`;
 }
 function renderHuis() {
