@@ -6,7 +6,7 @@
 <title>De Ardennen Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -144,8 +144,8 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=12"></script>
-<script src="net.js?v=12"></script>
+<script src="data.js?v=13"></script>
+<script src="net.js?v=13"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -166,8 +166,10 @@ if (!S || !S.code || params.has("nieuw")) S = nieuwSpel();
 if (!S.spel) S.spel = Math.random().toString(36).slice(2, 10);
 function bewaar() { try { localStorage.setItem(OPSLAG, JSON.stringify(S)); } catch (e) {} }
 
-let online = false, net = null;
-const joinUrl = () => new URL("stem.html?c=" + S.code + (S.b ? "&b=" + S.b : ""), location.href).href;
+let online = false, net = null, passief = false;
+const HOST = "h" + Math.random().toString(36).slice(2, 10); // dit tabblad
+let laatstGestuurd = 0;
+const joinUrl = () => new URL("stem.html?c=" + S.code + "&s=" + S.spel + (S.b ? "&b=" + S.b : ""), location.href).href;
 
 // ---------- scores ----------
 function huidigHuis() { return S.fase === "huis" ? S.ids[S.idx] : null; }
@@ -193,11 +195,18 @@ function scores(r) {
 
 // ---------- netwerk ----------
 function publiceer() {
+  if (passief) return;
   bewaar();
   if (!net) return;
-  net.stuur("state", { spel: S.spel, fase: S.fase, ronde: S.ronde, ids: S.ids, huis: huidigHuis(), idx: S.idx, spelers: S.spelers, gestemd: gestemd(), winnaar: S.winnaar || null, klok: klokInfo(), intro: S.fase === "intro" && S.introEind ? Math.max(0, S.introEind - Date.now()) : null, t: Date.now() }, true);
+  laatstGestuurd = Date.now();
+  net.stuur("state", { host: HOST, spel: S.spel, fase: S.fase, ronde: S.ronde, ids: S.ids, huis: huidigHuis(), idx: S.idx, spelers: S.spelers, gestemd: gestemd(), winnaar: S.winnaar || null, klok: klokInfo(), intro: S.fase === "intro" && S.introEind ? Math.max(0, S.introEind - Date.now()) : null, t: Date.now() }, true);
 }
 function bericht(soort, d) {
+  if (soort === "state") {
+    if (d && d.host && d.host !== HOST && d.t > laatstGestuurd && !passief) { passief = true; toonPassief(); }
+    return;
+  }
+  if (passief) return;
   if (!d || typeof d.pid !== "string") return;
   const pid = d.pid.slice(0, 40);
   if (soort === "join") {
@@ -227,7 +236,7 @@ function bericht(soort, d) {
 function start() {
   try {
     net = verbind(S.code, S.b, {
-      subs: ["join", "stem"],
+      subs: ["join", "stem", "state"],
       status: aan => { online = aan; renderBalk(); },
       onConnect: publiceer,
       onMessage: bericht
@@ -305,7 +314,19 @@ function pauzeer() {
   else S.klok.pauze = Math.max(0, S.klok.eind - Date.now());
   publiceer(); renderBalk(); klokLus();
 }
+function toonPassief() {
+  stopCarrousel();
+  const d = document.createElement("div");
+  d.className = "album passief-laag"; d.style.display = "grid"; d.style.placeContent = "center"; d.style.textAlign = "center"; d.style.gap = "20px";
+  d.innerHTML = `<h2>Deze quiz draait nu in een ander venster</h2><p style="font-size:1.3em">Sluit dit tabblad, of speel hier verder.</p><div><button id="bHier">Hier verder spelen</button></div>`;
+  document.body.appendChild(d);
+  d.querySelector("#bHier").onclick = () => {
+    try { const n = JSON.parse(localStorage.getItem(OPSLAG)); if (n && n.code === S.code) S = n; } catch (e) {}
+    passief = false; d.remove(); publiceer(); render();
+  };
+}
 function klokLus() {
+  if (passief) return;
   if (S.fase === "intro" && S.introEind) {
     const r = S.introEind - Date.now(), ik = document.getElementById("introKlok");
     if (ik) ik.textContent = Math.max(0, Math.ceil(r / 1000));
@@ -339,6 +360,7 @@ setInterval(klokLus, 100);
 
 // ---------- acties ----------
 function volgende(automatisch) {
+  if (passief) return;
   const was = S.fase;
   if (S.fase === "lobby") { S.fase = "intro"; S.ronde = 1; S.ids = HUIZEN.map(h => h.id); S.rondeIds = { 1: S.ids.slice() }; S.idx = 0; }
   else if (S.fase === "intro") { S.fase = S.ronde === 1 ? "huis" : "stem"; S.idx = 0; }
@@ -357,6 +379,7 @@ function volgende(automatisch) {
   publiceer(); render();
 }
 function terug() {
+  if (passief) return;
   if (S.fase === "huis" && S.idx > 0) S.idx--;
   else if (S.fase === "huis" || S.fase === "stem") { S.fase = "intro"; S.introEind = Date.now() + INTROTIJD * 1000; }
   else if (S.fase === "uitslag") S.fase = S.ronde === 1 ? "huis" : "stem";
@@ -372,7 +395,7 @@ function opnieuw() {
 }
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT") return;
-  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); if (document.querySelector(".album")) album(false); else volgende(); }
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); if (document.querySelector(".album:not(.passief-laag)")) album(false); else volgende(); }
   if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); terug(); }
   if (e.key === "f" || e.key === "F") album(!document.querySelector(".album"));
   if (e.key === "Escape") album(false);
@@ -450,7 +473,7 @@ function renderHuis() {
   </section>`;
 }
 function album(open) {
-  const oud = document.querySelector(".album"); if (oud) oud.remove();
+  const oud = document.querySelector(".album:not(.passief-laag)"); if (oud) oud.remove();
   if (!open || S.fase !== "huis") return;
   const h = H[S.ids[S.idx]];
   const d = document.createElement("div"); d.className = "album";
