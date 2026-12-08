@@ -7,7 +7,7 @@
 <title>Stem mee, Ardennen Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <style>
 body { padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
@@ -55,6 +55,17 @@ label { font-weight: 700; display: grid; gap: 6px; }
 .klokbalk i { display: block; height: 100%; width: 100%; background: var(--geel); border-radius: 8px; transition: width .1s linear; }
 .klokbalk span { font-family: Bungee; font-size: 22px; min-width: 2.6em; text-align: right; }
 .klokbalk.krap i { background: var(--koraal); } .klokbalk.krap span { color: var(--koraal); }
+.binnen { display: grid; gap: 16px; text-align: center; padding-top: 6px; }
+.binnen .vlag { font-family: Bungee; font-size: 40px; color: var(--groen); line-height: 1; }
+.binnen .score { display: flex; justify-content: center; gap: 6px; }
+.binnen .score svg { width: 40px; height: 40px; }
+.binnen .score path { fill: var(--panel2); stroke: none; }
+.binnen .score .aan path { fill: var(--geel); }
+.binnen .mini-ft { width: 100%; aspect-ratio: 16/9; border-radius: 16px; overflow: hidden; position: relative; background: var(--panel); }
+.binnen .mini-ft img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.team { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.team .pill.ja { background: var(--groen); color: #052016; }
+.team .pill.nee { background: transparent; box-shadow: inset 0 0 0 2px var(--panel2); color: var(--dim); }
 .swipe .hint { text-align: center; font-size: 13px; color: var(--dim); margin-top: 6px; }
 .strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: -4px -18px 0; padding: 0 18px 4px; }
 .strip div { flex: none; width: 42%; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; scroll-snap-align: start; background: var(--panel); position: relative; }
@@ -85,8 +96,8 @@ a { color: var(--geel); }
 <main id="m"><p class="dim">Laden…</p></main>
 
 <script src="lib/mqtt.min.js"></script>
-<script src="data.js?v=7"></script>
-<script src="net.js?v=7"></script>
+<script src="data.js?v=8"></script>
+<script src="net.js?v=8"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -219,6 +230,10 @@ function klokTik() {
   kb.classList.toggle("krap", !klok.pauze && sec <= 5);
 }
 setInterval(klokTik, 100);
+function teamStatus() {
+  const g = new Set(st.gestemd || []), sp = Object.entries(st.spelers || {});
+  return `<div class="team">${sp.map(([p, n]) => `<span class="pill ${g.has(p) ? "ja" : "nee"}">${esc(n)}${g.has(p) ? "" : " denkt na…"}</span>`).join("")}</div>`;
+}
 function render() {
   kop();
   const m = $("#m"), R = RONDES[(st.ronde || 1) - 1];
@@ -234,19 +249,35 @@ function render() {
     requestAnimationFrame(() => { const b = m.querySelector(".baan"); if (b && bewaard) b.scrollLeft = bewaard; });
     const mijnS = (mijn[1] || {})[h.id] || 0;
     const binnen = (st.gestemd || []).includes(pid);
+    if (mijnS) {
+      const g = (st.gestemd || []).length, tot = Object.keys(st.spelers || {}).length;
+      m.innerHTML = `<div class="binnen">
+        ${klok ? `<div class="klokbalk" id="kb"><div class="spoor"><i></i></div><span></span></div>` : ""}
+        <div class="vlag pop">${binnen ? "Ingediend!" : "Versturen…"}</div>
+        <div class="mini-ft">${img(h.fotos[0])}</div>
+        <div><h2>${esc(h.naam)}</h2><div class="dim">${esc(h.plaats)}</div></div>
+        <div class="score">${[1, 2, 3, 4, 5].map(n => `<span class="${n <= mijnS ? "aan" : ""}">${STER}</span>`).join("")}</div>
+        <div class="hl">${esc(LABELS[mijnS - 1])}</div>
+        <p style="margin:0;font-weight:700">${g} van ${tot} hebben gestemd</p>
+        ${teamStatus()}
+        <p class="dim" style="margin:0">${g >= tot ? "Iedereen is er. Wacht op het volgende huis." : "Als de klok op 0 staat, krijgen jullie samen het volgende huis."}</p>
+      </div>`;
+      return;
+    }
     m.innerHTML = `<div class="blok">
       ${klok ? `<div class="klokbalk" id="kb"><div class="spoor"><i></i></div><span></span></div>` : ""}
       ${swipe(h, `Huis ${st.idx + 1} van ${st.ids.length}`)}
       <div><h2>${esc(h.naam)}</h2><div class="dim">${esc(h.plaats)}</div></div>
       <div class="hl">${esc(h.highlight)}</div>
       <div class="sterren">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="${n <= mijnS ? "aan" : ""} ${n === mijnS ? "gekozen" : ""}" aria-label="${n} sterren">${STER}<span>${LABELS[n - 1]}</span></button>`).join("")}</div>
-      ${mijnS ? `<div class="ok">${binnen ? `Stem binnen, ${mijnS} ${mijnS === 1 ? "ster" : "sterren"}. Wijzigen mag nog.` : "Stem wordt verstuurd…"}</div>` : `<p class="dim" style="margin:0;text-align:center">Hoeveel sterren geef jij dit huis?</p>`}
+      <p class="dim" style="margin:0;text-align:center">Hoeveel sterren geef jij dit huis? Eén tik is definitief.</p>
       <div class="dim" style="text-align:center">${prijsInfo(h) ? `22 t/m 25 jan ${prijsInfo(h).totaal}, ${prijsInfo(h).pp} p.p.` : "Prijs nog niet bekend"}</div>
       <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap"><a href="${h.url}" target="_blank" rel="noopener">Meer foto's</a><a href="${kaartLink(h)}" target="_blank" rel="noopener">Op de kaart</a></div>
     </div>`;
     koppelSwipe(m);
     m.querySelectorAll(".sterren button").forEach(bt => bt.onclick = () => {
       const n = +bt.dataset.n;
+      if ((mijn[1] || {})[h.id]) return;
       mijn[1] = mijn[1] || {}; mijn[1][h.id] = n; bewaarMijn();
       net.stuur("stem", { pid, ronde: 1, huis: h.id, sterren: n });
       if (navigator.vibrate) try { navigator.vibrate(20); } catch (e) {}
@@ -257,13 +288,25 @@ function render() {
     if (!concept || concept.r !== st.ronde) concept = { r: st.ronde, k: (mijn[st.ronde] || []).filter(id => st.ids.includes(id)) };
     let keuze = concept.k;
     const binnen = (st.gestemd || []).includes(pid);
+    if (mijn[st.ronde]) {
+      const g = (st.gestemd || []).length, tot = Object.keys(st.spelers || {}).length;
+      m.innerHTML = `<div class="binnen">
+        <div class="vlag pop">${binnen ? "Ingediend!" : "Versturen…"}</div>
+        <p class="hl" style="margin:0">${max === 1 ? "Jouw winnaar" : "Jouw favorieten"}</p>
+        <div class="keuzes">${mijn[st.ronde].filter(id => H[id]).map((id, i) => { const h = H[id];
+          return `<div class="keuze aan"><span class="ft">${img(h.fotos[0])}</span><span><b>${esc(h.naam)}</b><small>${esc(h.plaats)}</small></span><span class="vink">${i + 1}</span></div>`; }).join("")}</div>
+        <p style="margin:0;font-weight:700">${g} van ${tot} hebben gestemd</p>
+        ${teamStatus()}
+        <p class="dim" style="margin:0">Kijk naar de tv voor de uitslag.</p>
+      </div>`;
+      return;
+    }
     const teken = () => {
       m.innerHTML = `<div class="blok">
         <div><h2>${esc(R.titel)}</h2><p class="hl" style="margin:.3em 0 0">${max === 1 ? "Kies je winnaar" : `Kies je ${max} favorieten`}</p></div>
         <div class="keuzes">${st.ids.map(id => { const h = H[id]; const aan = keuze.includes(id);
           return `<button class="keuze ${aan ? "aan" : ""}" data-id="${id}"><span class="ft">${img(h.fotos[0])}</span><span><b>${esc(h.naam)}</b><small>${esc(h.plaats)}${prijsInfo(h) ? ", " + prijsInfo(h).pp + " p.p." : ""}</small></span><span class="vink">${aan ? keuze.indexOf(id) + 1 : ""}</span></button>`; }).join("")}</div>
-        <button class="groot" id="stuur" ${keuze.length === max ? "" : "disabled"}>${keuze.length === max ? "Stem!" : `Nog ${max - keuze.length} kiezen`}</button>
-        ${mijn[st.ronde] ? `<div class="ok">${binnen ? "Je stem is binnen. Je mag nog wisselen tot de uitslag." : "Stem wordt verstuurd…"}</div>` : ""}
+        <button class="groot" id="stuur" ${keuze.length === max ? "" : "disabled"}>${keuze.length === max ? "Stem definitief!" : `Nog ${max - keuze.length} kiezen`}</button>
       </div>`;
       m.querySelectorAll(".keuze").forEach(bt => bt.onclick = () => {
         const id = bt.dataset.id;
@@ -273,9 +316,11 @@ function render() {
         teken();
       });
       $("#stuur").onclick = () => {
+        if (mijn[st.ronde]) return;
         mijn[st.ronde] = keuze.slice(); bewaarMijn();
         net.stuur("stem", { pid, ronde: st.ronde, keuze });
-        teken();
+        if (navigator.vibrate) try { navigator.vibrate(20); } catch (e) {}
+        render();
       };
     };
     teken();

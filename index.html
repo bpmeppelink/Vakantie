@@ -6,7 +6,7 @@
 <title>De Ardennen Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -144,8 +144,8 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=7"></script>
-<script src="net.js?v=7"></script>
+<script src="data.js?v=8"></script>
+<script src="net.js?v=8"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -210,11 +210,13 @@ function bericht(soort, d) {
     if (S.ronde === 1 && S.fase === "huis") {
       const n = Math.round(+d.sterren);
       if (!S.ids.includes(d.huis) || !(n >= 1 && n <= 5)) return;
-      st[pid] = st[pid] || {}; st[pid][d.huis] = n;
+      st[pid] = st[pid] || {};
+      if (st[pid][d.huis]) return; // stem is definitief
+      st[pid][d.huis] = n;
     } else if (S.ronde > 1 && S.fase === "stem") {
       const max = RONDES[S.ronde - 1].aantal;
       const k = (Array.isArray(d.keuze) ? d.keuze : []).filter(id => S.ids.includes(id)).slice(0, max);
-      if (!k.length) return;
+      if (!k.length || (st[pid] || []).length) return; // stem is definitief
       st[pid] = [...new Set(k)];
     } else return;
     publiceer(); renderBalk();
