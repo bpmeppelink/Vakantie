@@ -6,7 +6,7 @@
 <title>De Ardennen Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -161,8 +161,8 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=16"></script>
-<script src="net.js?v=16"></script>
+<script src="data.js?v=17"></script>
+<script src="net.js?v=17"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -428,9 +428,8 @@ function feit(label, waarde, breed) {
 function prijsFeiten(h) {
   const p = prijsInfo(h);
   if (!p) return `<div class="feit onb breed"><span>Prijs</span><b>Nog opzoeken</b></div>`;
-  return `<div class="feit prijsblok"><span>Totaalprijs, ${esc(p.periode)}</span>
-    <div class="pr"><b>${p.totaal}</b>${nachtBadge(p)}</div>
-    <span>${p.pp} per persoon bij ${PERSONEN} personen, ${p.nacht} per nacht</span>
+  return `<div class="feit prijsblok"><span>Totaalprijs woning, ${esc(p.periode)}</span>
+    <div class="pr"><b>${p.totaal}</b><span style="font-weight:800;font-size:1.2em">voor</span>${nachtBadge(p)}</div>
     ${p.noot ? `<span class="${p.afwijkend ? "let" : ""}" style="display:block;margin-top:4px">${esc(p.noot)}</span>` : ""}</div>`;
 }
 let carrousel = null;
@@ -532,7 +531,7 @@ function renderWinnaar() {
     <div class="tx"><small class="pop">De winnaar is</small><h1 class="pop" style="animation-delay:.3s">${esc(h.naam)}</h1>
     <div class="hl" style="font-size:1.6em;font-weight:800">${esc(h.highlight)}</div>
     <div class="stats"><span class="pill">${esc(h.plaats)}</span><span class="pill">${esc(h.personen)} personen</span>${h.slaapkamers !== "?" ? `<span class="pill">${esc(h.slaapkamers)} slaapkamers</span>` : ""}${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}</div>
-    <p style="font-size:1.3em">${prijsInfo(h) ? `${prijsInfo(h).totaal} ${nachtBadge(prijsInfo(h), true)} <br>${esc(prijsInfo(h).periode)}, dat is ${prijsInfo(h).pp} per persoon.` : ""}</p>
+    <p style="font-size:1.3em">${prijsInfo(h) ? `${prijsInfo(h).totaal} ${nachtBadge(prijsInfo(h), true)} <br>voor de hele woning, ${esc(prijsInfo(h).periode)}.` : ""}</p>
     <p><a href="${h.url}" target="_blank" rel="noopener">Bekijk en boek op de site</a></p></div>
   </section>`;
 }
