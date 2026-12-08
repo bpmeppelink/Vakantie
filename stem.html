@@ -7,7 +7,7 @@
 <title>Stem mee, Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="style.css?v=40">
 <style>
 body { padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
@@ -51,9 +51,9 @@ label { font-weight: 700; display: grid; gap: 6px; }
 .lb .top button { background: rgba(255, 255, 255, .15); color: #fff; min-height: 44px; }
 .swipe .baan img { cursor: zoom-in; }
 .klokbalk { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; background: var(--bg); padding: 6px 0 8px; margin-top: -6px; }
-.klokbalk .spoor { flex: 1; height: 12px; border-radius: 8px; background: var(--panel); overflow: hidden; }
+.klokbalk .spoor { flex: 1; height: 16px; border-radius: 8px; background: var(--panel); overflow: hidden; }
 .klokbalk i { display: block; height: 100%; width: 100%; background: var(--geel); border-radius: 8px; transition: width .1s linear; }
-.klokbalk span { font-family: Bungee; font-size: 22px; min-width: 2.6em; text-align: right; }
+.klokbalk span { font-family: Bungee; font-size: 38px; line-height: 1; min-width: 2.4em; text-align: right; }
 .klokbalk.krap i { background: var(--koraal); } .klokbalk.krap span { color: var(--koraal); }
 .binnen { display: grid; gap: 16px; text-align: center; padding-top: 6px; }
 .binnen .vlag { font-family: Bungee; font-size: 40px; color: var(--groen); line-height: 1; }
@@ -140,8 +140,8 @@ a { color: var(--geel); }
 <main id="m"><p class="dim">Laden…</p></main>
 
 <script src="lib/mqtt.min.js"></script>
-<script src="data.js?v=39"></script>
-<script src="net.js?v=39"></script>
+<script src="data.js?v=40"></script>
+<script src="net.js?v=40"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
