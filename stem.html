@@ -7,7 +7,7 @@
 <title>Stem mee, Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 <style>
 body { padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
@@ -81,9 +81,13 @@ label { font-weight: 700; display: grid; gap: 6px; }
 .dknop:active { box-shadow: inset 0 0 0 3px var(--geel); }
 .vsk { text-align: center; font-family: Bungee, sans-serif; color: var(--koraal); font-size: 26px; margin: -4px 0; }
 .pl { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; line-height: 1; margin-top: 4px; }
-.pl b { font-family: Bungee, sans-serif; color: var(--geel); font-size: 22px; font-weight: 400; }
-.pl i { font-style: normal; font-weight: 800; font-size: 14px; }
-.pl .nb { font-size: 14px; padding: 4px 9px; }
+.pl b { font-family: Bungee, sans-serif; color: var(--geel); font-size: 27px; font-weight: 400; }
+.pl i { font-style: normal; font-weight: 800; font-size: 16px; }
+.pl .nb { font-size: 16px; padding: 5px 10px; }
+.pl.groot b { font-size: 36px; }
+.binnen .pl { justify-content: center; }
+.pl.groot i { font-size: 19px; }
+.pl.groot .nb { font-size: 19px; padding: 6px 12px; }
 .pl.onbekend { color: var(--dim); font-size: 14px; font-weight: 700; }
 .kw { position: relative; }
 .fotoknop { position: absolute; left: 14px; bottom: 12px; z-index: 2; min-height: 34px; padding: 0 12px; border-radius: 999px; background: rgba(5, 25, 18, .85); color: var(--ink); font-size: 13px; font-weight: 800; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5); }
@@ -122,8 +126,8 @@ a { color: var(--geel); }
 <main id="m"><p class="dim">Laden…</p></main>
 
 <script src="lib/mqtt.min.js"></script>
-<script src="data.js?v=25"></script>
-<script src="net.js?v=25"></script>
+<script src="data.js?v=26"></script>
+<script src="net.js?v=26"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -310,6 +314,7 @@ function renderInner() {
         <div class="vlag pop">${binnen ? "Ingediend!" : "Versturen…"}</div>
         <div class="mini-ft">${img(h.fotos[0])}</div>
         <div><h2>${esc(h.naam)}</h2><div class="dim">${esc(h.plaats)}</div></div>
+        <div>${prijsLabel(h).replace('class="pl"', 'class="pl groot"')}</div>
         <div class="score">${[1, 2, 3, 4, 5].map(n => `<span class="${n <= mijnS ? "aan" : ""}">${STER}</span>`).join("")}</div>
         <div class="hl">${esc(LABELS[mijnS - 1])}</div>
         <div style="background:var(--panel);border-radius:16px;padding:12px;display:grid;gap:10px"><b>Nog een opmerking? <span class="dim" style="font-weight:600">Max 3, mag ook niet</span></b>
@@ -332,10 +337,10 @@ function renderInner() {
       ${klok ? `<div class="klokbalk" id="kb"><div class="spoor"><i></i></div><span></span></div>` : ""}
       ${swipe(h, `Huis ${st.idx + 1} van ${st.ids.length}`)}
       <div><h2>${esc(h.naam)}</h2><div class="dim">${esc(h.plaats)}</div></div>
+      <div class="prijsr">${prijsLabel(h).replace('class="pl"', 'class="pl groot"')}${prijsInfo(h) ? `<small class="dim">Hele woning, ${esc(prijsInfo(h).periode)}</small>` : ""}${prijsInfo(h) && prijsInfo(h).afwijkend ? `<small style="color:var(--koraal);font-weight:800">Andere datum! ${esc(prijsInfo(h).noot)}</small>` : ""}</div>
       <div class="hl">${esc(h.highlight)}</div>
       <div class="sterren">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="${n <= mijnS ? "aan" : ""} ${n === mijnS ? "gekozen" : ""}" aria-label="${n} sterren">${STER}<span>${LABELS[n - 1]}</span></button>`).join("")}</div>
       <p class="dim" style="margin:0;text-align:center">Hoeveel sterren geef jij dit huis? Eén tik is definitief.</p>
-      ${prijsInfo(h) ? `<div class="prijsr"><div>${prijsLabel(h).replace('class="pl"', 'class="pl" style="font-size:1.2em"')}</div><small class="dim">Hele woning, ${esc(prijsInfo(h).periode)}</small>${prijsInfo(h).afwijkend ? `<small style="color:var(--koraal);font-weight:800">Andere datum! ${esc(prijsInfo(h).noot)}</small>` : ""}</div>` : `<div class="dim" style="text-align:center">Prijs nog niet bekend</div>`}
       <div class="dim" style="text-align:center;font-size:14px">Vrijstaand: ${esc(h.vrijstaand === "?" ? "staat niet op de site" : h.vrijstaand)}</div>
       <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap"><a href="${h.url}" target="_blank" rel="noopener">Meer foto's</a><a href="${kaartLink(h)}" target="_blank" rel="noopener">Op de kaart</a></div>
     </div>`;
@@ -434,8 +439,8 @@ function renderInner() {
   } else if (st.fase === "winnaar" && H[st.winnaar]) {
     const h = H[st.winnaar];
     m.innerHTML = `<div class="blok"><div class="groot-tekst pop" style="font-family:Bungee;font-size:22px;color:var(--geel)">De winnaar is</div>
-      ${swipe(h, "")}<h1>${esc(h.naam)}</h1>${prijsLabel(h)}<div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>
-      <div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border-radius:16px;padding:10px"><img src="img/manfred.jpg" alt="Manfred" style="width:96px;border-radius:12px;display:block"><div><b>„Viel Spaß, meine Herren!”</b><div class="dim">Manfred geeft zijn zegen.</div></div></div>
+      ${swipe(h, "")}<h1>${esc(h.naam)}</h1>${prijsLabel(h).replace('class="pl"', 'class="pl groot"')}<div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>
+      <div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border-radius:16px;padding:10px"><img src="img/manfred.jpg" alt="Manny" style="width:96px;border-radius:12px;display:block"><div><b>„Viel Spaß, meine Herren!”</b><div class="dim">Manny geeft zijn zegen.</div></div></div>
       <a class="groot" href="${h.url}" target="_blank" rel="noopener" style="display:grid;place-items:center;min-height:58px;border-radius:999px;background:var(--geel);color:#1b1300;font-weight:800;text-decoration:none">Direct boeken op de site</a></div>`;
     koppelSwipe(m);
   }
