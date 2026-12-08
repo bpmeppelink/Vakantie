@@ -27,6 +27,16 @@ label { font-weight: 700; display: grid; gap: 6px; }
 .foto { position: relative; aspect-ratio: 4/3; border-radius: 18px; overflow: hidden; background: var(--panel); }
 .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .foto .nummer { position: absolute; top: 10px; left: 10px; font-family: Bungee; background: var(--geel); color: #1b1300; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+.swipe { position: relative; margin: 0 -18px; }
+.swipe .baan { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.swipe .baan::-webkit-scrollbar { display: none; }
+.swipe .baan > div { flex: 0 0 100%; aspect-ratio: 4/3; scroll-snap-align: center; position: relative; background: var(--panel); }
+.swipe .baan img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.swipe .nummer { position: absolute; top: 10px; left: 28px; z-index: 2; font-family: Bungee; background: var(--geel); color: #1b1300; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+.swipe .tel { position: absolute; bottom: 10px; right: 28px; z-index: 2; background: rgba(5, 25, 18, .85); padding: 3px 10px; border-radius: 999px; font-weight: 800; font-size: 13px; }
+.swipe .pijl { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; background: rgba(5, 25, 18, .7); color: var(--ink); font-size: 22px; line-height: 1; }
+.swipe .pijl.l { left: 26px; } .swipe .pijl.r { right: 26px; }
+.swipe .hint { text-align: center; font-size: 13px; color: var(--dim); margin-top: 6px; }
 .strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: -4px -18px 0; padding: 0 18px 4px; }
 .strip div { flex: none; width: 42%; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; scroll-snap-align: start; background: var(--panel); position: relative; }
 .strip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -128,6 +138,26 @@ function verwerk() {
   render();
 }
 
+function swipe(h, label) {
+  const fotos = h.fotos;
+  return `<div class="swipe">
+    <div class="baan" data-h="${h.id}">${fotos.map((f, i) => `<div>${i === 0 ? img(f) : `<img src="${f.src}" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.f!=1&&'${f.alt || ""}'){this.dataset.f=1;this.src='${f.alt}'}else{this.parentNode.remove()}">`}</div>`).join("")}</div>
+    ${label ? `<span class="nummer">${esc(label)}</span>` : ""}
+    <button class="pijl l" aria-label="Vorige foto">‹</button><button class="pijl r" aria-label="Volgende foto">›</button>
+    <span class="tel">1 / ${fotos.filter(f => !f.gok).length}</span>
+  </div><div class="hint">Swipe voor meer foto's</div>`;
+}
+function koppelSwipe(m) {
+  m.querySelectorAll(".swipe").forEach(w => {
+    const baan = w.querySelector(".baan"), tel = w.querySelector(".tel");
+    const stap = d => baan.scrollBy({ left: d * baan.clientWidth, behavior: "smooth" });
+    w.querySelector(".l").onclick = () => stap(-1);
+    w.querySelector(".r").onclick = () => stap(1);
+    const upd = () => { const n = baan.children.length; const i = Math.round(baan.scrollLeft / Math.max(1, baan.clientWidth)); tel.textContent = Math.min(i + 1, n) + " / " + n; };
+    baan.addEventListener("scroll", () => requestAnimationFrame(upd), { passive: true });
+    setTimeout(upd, 1500);
+  });
+}
 function render() {
   kop();
   const m = $("#m"), R = RONDES[(st.ronde || 1) - 1];
@@ -138,11 +168,13 @@ function render() {
     m.innerHTML = `<div class="wacht"><div class="groot-tekst pop">Ronde ${st.ronde}</div><h2>${esc(R.titel)}</h2><p class="hl">${esc(R.uitleg)}</p><p class="dim">Kijk naar de tv.</p></div>`;
   } else if (st.fase === "huis") {
     const h = H[st.huis]; if (!h) return;
+    const oud = m.querySelector(".baan");
+    const bewaard = oud && oud.dataset.h === h.id ? oud.scrollLeft : 0;
+    requestAnimationFrame(() => { const b = m.querySelector(".baan"); if (b && bewaard) b.scrollLeft = bewaard; });
     const mijnS = (mijn[1] || {})[h.id] || 0;
     const binnen = (st.gestemd || []).includes(pid);
     m.innerHTML = `<div class="blok">
-      <div class="foto">${img(h.fotos[0])}<span class="nummer">Huis ${st.idx + 1} van ${st.ids.length}</span></div>
-      <div class="strip">${verspreid(h.fotos.slice(1), 12).map(f => `<div>${tegel(f)}</div>`).join("")}</div>
+      ${swipe(h, `Huis ${st.idx + 1} van ${st.ids.length}`)}
       <div><h2>${esc(h.naam)}</h2><div class="dim">${esc(h.plaats)}</div></div>
       <div class="hl">${esc(h.highlight)}</div>
       <div class="sterren">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="${n <= mijnS ? "aan" : ""} ${n === mijnS ? "gekozen" : ""}" aria-label="${n} sterren">${STER}<span>${LABELS[n - 1]}</span></button>`).join("")}</div>
@@ -150,6 +182,7 @@ function render() {
       <div class="dim" style="text-align:center">${prijsInfo(h) ? `22 t/m 25 jan ${prijsInfo(h).totaal}, ${prijsInfo(h).pp} p.p.` : "Prijs nog niet bekend"}</div>
       <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap"><a href="${h.url}" target="_blank" rel="noopener">Meer foto's</a><a href="${kaartLink(h)}" target="_blank" rel="noopener">Op de kaart</a></div>
     </div>`;
+    koppelSwipe(m);
     m.querySelectorAll(".sterren button").forEach(bt => bt.onclick = () => {
       const n = +bt.dataset.n;
       mijn[1] = mijn[1] || {}; mijn[1][h.id] = n; bewaarMijn();
@@ -189,8 +222,9 @@ function render() {
   } else if (st.fase === "winnaar" && H[st.winnaar]) {
     const h = H[st.winnaar];
     m.innerHTML = `<div class="blok"><div class="groot-tekst pop" style="font-family:Bungee;font-size:22px;color:var(--geel)">De winnaar is</div>
-      <div class="foto">${img(h.fotos[0])}</div><h1>${esc(h.naam)}</h1><div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>
+      ${swipe(h, "")}<h1>${esc(h.naam)}</h1><div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>
       <a href="${h.url}" target="_blank" rel="noopener">Bekijk het huis op de site</a></div>`;
+    koppelSwipe(m);
   }
 }
 
