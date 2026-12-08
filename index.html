@@ -6,7 +6,7 @@
 <title>De Ardennen Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -144,8 +144,8 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=10"></script>
-<script src="net.js?v=10"></script>
+<script src="data.js?v=11"></script>
+<script src="net.js?v=11"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -157,11 +157,12 @@ const params = new URLSearchParams(location.search);
 
 function nieuwSpel() {
   let code = ""; for (let i = 0; i < 4; i++) code += LETTERS[Math.floor(Math.random() * LETTERS.length)];
-  return { code, b: +(params.get("b") || 0), fase: "lobby", ronde: 0, idx: 0, ids: HUIZEN.map(h => h.id), spelers: {}, stemmen: { 1: {}, 2: {}, 3: {} }, uitslag: {} };
+  return { code, spel: Math.random().toString(36).slice(2, 10), b: +(params.get("b") || 0), fase: "lobby", ronde: 0, idx: 0, ids: HUIZEN.map(h => h.id), spelers: {}, stemmen: { 1: {}, 2: {}, 3: {} }, uitslag: {} };
 }
 let S;
 try { S = JSON.parse(localStorage.getItem(OPSLAG)); } catch (e) { S = null; }
 if (!S || !S.code || params.has("nieuw")) S = nieuwSpel();
+if (!S.spel) S.spel = Math.random().toString(36).slice(2, 10);
 function bewaar() { try { localStorage.setItem(OPSLAG, JSON.stringify(S)); } catch (e) {} }
 
 let online = false, net = null;
@@ -193,7 +194,7 @@ function scores(r) {
 function publiceer() {
   bewaar();
   if (!net) return;
-  net.stuur("state", { fase: S.fase, ronde: S.ronde, ids: S.ids, huis: huidigHuis(), idx: S.idx, spelers: S.spelers, gestemd: gestemd(), winnaar: S.winnaar || null, klok: klokInfo(), t: Date.now() }, true);
+  net.stuur("state", { spel: S.spel, fase: S.fase, ronde: S.ronde, ids: S.ids, huis: huidigHuis(), idx: S.idx, spelers: S.spelers, gestemd: gestemd(), winnaar: S.winnaar || null, klok: klokInfo(), t: Date.now() }, true);
 }
 function bericht(soort, d) {
   if (!d || typeof d.pid !== "string") return;
@@ -205,7 +206,7 @@ function bericht(soort, d) {
     return;
   }
   if (soort === "stem") {
-    if (!S.spelers[pid] || d.ronde !== S.ronde) return;
+    if (!S.spelers[pid] || d.ronde !== S.ronde || d.spel !== S.spel) return;
     const st = S.stemmen[S.ronde] = S.stemmen[S.ronde] || {};
     if (S.ronde === 1 && S.fase === "huis") {
       const n = Math.round(+d.sterren);

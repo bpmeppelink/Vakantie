@@ -7,7 +7,7 @@
 <title>Stem mee, Ardennen Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <style>
 body { padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
@@ -96,8 +96,8 @@ a { color: var(--geel); }
 <main id="m"><p class="dim">Laden…</p></main>
 
 <script src="lib/mqtt.min.js"></script>
-<script src="data.js?v=10"></script>
-<script src="net.js?v=10"></script>
+<script src="data.js?v=11"></script>
+<script src="net.js?v=11"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -111,12 +111,14 @@ let naam = ls.get("aq-naam") || "";
 let code = (params.get("c") || ls.get("aq-code") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const b = +(params.get("b") || 0);
 let mee = false, online = false, net = null, st = null, laatste = 0;
-let mijn = {}, concept = null, klok = null;
+let mijn = {}, concept = null, klok = null, spel = null;
 const LABELS = ["Echt niet", "Mwah", "Prima", "Zin in", "Boeken!"];
 const STER = `<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>`;
 
-function laadMijn() { try { mijn = JSON.parse(ls.get("aq-mijn-" + code)) || {}; } catch (e) { mijn = {}; } }
-function bewaarMijn() { ls.set("aq-mijn-" + code, JSON.stringify(mijn)); }
+// stemmen horen bij één spel: een nieuw spel (ook met dezelfde code) begint leeg
+function sleutel() { return "aq-mijn-" + code + "-" + (spel || ""); }
+function laadMijn() { mijn = {}; if (!spel) return; try { mijn = JSON.parse(ls.get(sleutel())) || {}; } catch (e) { mijn = {}; } }
+function bewaarMijn() { if (spel) ls.set(sleutel(), JSON.stringify(mijn)); }
 
 function kop() {
   $("#wie").innerHTML = mee ? `<span class="net ${online ? "aan" : ""}"></span>${esc(naam)}` : "";
@@ -150,7 +152,7 @@ function verbindNu() {
     subs: ["state"],
     status: aan => { online = aan; kop(); },
     onConnect: () => net.stuur("join", { pid, naam }),
-    onMessage: (soort, d) => { if (soort === "state" && d && d.t >= laatste) { laatste = d.t; st = d; klok = d.klok ? { eind: Date.now() + d.klok.rest, rest: d.klok.rest, pauze: d.klok.pauze, totaal: d.klok.totaal } : null; verwerk(); } }
+    onMessage: (soort, d) => { if (soort === "state" && d && d.t >= laatste) { laatste = d.t; st = d; if (d.spel !== spel) { spel = d.spel || null; concept = null; laadMijn(); } klok = d.klok ? { eind: Date.now() + d.klok.rest, rest: d.klok.rest, pauze: d.klok.pauze, totaal: d.klok.totaal } : null; verwerk(); } }
   });
   setTimeout(() => {
     if (st) return;
@@ -163,8 +165,8 @@ function verwerk() {
   const g = new Set(st.gestemd || []);
   if (!st.spelers || !st.spelers[pid]) net.stuur("join", { pid, naam });
   // stem opnieuw sturen als de tv hem (nog) niet heeft
-  if (st.fase === "huis" && mijn[1] && mijn[1][st.huis] && !g.has(pid)) net.stuur("stem", { pid, ronde: 1, huis: st.huis, sterren: mijn[1][st.huis] });
-  if (st.fase === "stem" && mijn[st.ronde] && !g.has(pid)) net.stuur("stem", { pid, ronde: st.ronde, keuze: mijn[st.ronde] });
+  if (st.fase === "huis" && mijn[1] && mijn[1][st.huis] && !g.has(pid)) net.stuur("stem", { pid, spel, ronde: 1, huis: st.huis, sterren: mijn[1][st.huis] });
+  if (st.fase === "stem" && mijn[st.ronde] && !g.has(pid)) net.stuur("stem", { pid, spel, ronde: st.ronde, keuze: mijn[st.ronde] });
   render();
 }
 
@@ -279,7 +281,7 @@ function render() {
       const n = +bt.dataset.n;
       if ((mijn[1] || {})[h.id]) return;
       mijn[1] = mijn[1] || {}; mijn[1][h.id] = n; bewaarMijn();
-      net.stuur("stem", { pid, ronde: 1, huis: h.id, sterren: n });
+      net.stuur("stem", { pid, spel, ronde: 1, huis: h.id, sterren: n });
       if (navigator.vibrate) try { navigator.vibrate(20); } catch (e) {}
       render();
     });
@@ -318,7 +320,7 @@ function render() {
       $("#stuur").onclick = () => {
         if (mijn[st.ronde]) return;
         mijn[st.ronde] = keuze.slice(); bewaarMijn();
-        net.stuur("stem", { pid, ronde: st.ronde, keuze });
+        net.stuur("stem", { pid, spel, ronde: st.ronde, keuze });
         if (navigator.vibrate) try { navigator.vibrate(20); } catch (e) {}
         render();
       };
