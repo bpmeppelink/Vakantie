@@ -7,7 +7,7 @@
 <title>Stem mee, Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=39">
 <style>
 body { padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
@@ -111,6 +111,10 @@ label { font-weight: 700; display: grid; gap: 6px; }
 .strip div { flex: none; width: 42%; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; scroll-snap-align: start; background: var(--panel); position: relative; }
 .strip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hl { color: var(--geel); font-weight: 800; font-size: 19px; line-height: 1.25; }
+.sterbalk { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: linear-gradient(180deg, rgba(11,42,32,0), var(--bg) 18px); padding: 22px max(14px, calc((100vw - 560px) / 2 + 14px)) max(12px, env(safe-area-inset-bottom)); }
+.sterbalk p { margin: 0 0 8px; text-align: center; font-weight: 800; color: var(--geel); font-size: 14px; }
+.sterbalk .sterren button { min-height: 70px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.blok:has(.sterbalk) { padding-bottom: 130px; }
 .sterren { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .sterren button { padding: 0; min-height: 84px; border-radius: 16px; background: var(--panel); color: var(--ink); display: grid; place-items: center; gap: 2px; font-size: 12px; font-weight: 700; }
 .sterren button svg { width: 30px; height: 30px; }
@@ -136,8 +140,8 @@ a { color: var(--geel); }
 <main id="m"><p class="dim">Laden…</p></main>
 
 <script src="lib/mqtt.min.js"></script>
-<script src="data.js?v=38"></script>
-<script src="net.js?v=38"></script>
+<script src="data.js?v=39"></script>
+<script src="net.js?v=39"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -349,8 +353,7 @@ function renderInner() {
       <div class="naamrij"><div><h2>${esc(h.naam)}</h2><div class="dim">${esc(h.plaats)}</div></div>${scoreBadge(h)}</div>
       <div class="prijsr">${prijsLabel(h).replace('class="pl"', 'class="pl groot"')}${prijsInfo(h) ? `<small class="dim">Hele woning, ${esc(prijsInfo(h).periode)}</small>` : ""}${prijsInfo(h) && prijsInfo(h).afwijkend ? `<small style="color:var(--koraal);font-weight:800">Andere datum! ${esc(prijsInfo(h).noot)}</small>` : ""}</div>
       <div class="hl">${esc(h.highlight)}</div>
-      <div class="sterren">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="${n <= mijnS ? "aan" : ""} ${n === mijnS ? "gekozen" : ""}" aria-label="${n} sterren">${STER}<span>${LABELS[n - 1]}</span></button>`).join("")}</div>
-      <p class="dim" style="margin:0;text-align:center">Hoeveel sterren geef jij dit huis? Eén tik is definitief.</p>
+      <div class="sterbalk"><p>Hoeveel sterren geef jij dit huis? Eén tik is definitief.</p><div class="sterren">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="${n <= mijnS ? "aan" : ""} ${n === mijnS ? "gekozen" : ""}" aria-label="${n} sterren">${STER}<span>${LABELS[n - 1]}</span></button>`).join("")}</div></div>
       <div class="specs">${[["Slaapkamers", h.slaapkamers], ["Badkamers", h.badkamers || "?"], ["Bedden", h.bedden], ["Open haard", h.haard], ["Vrijstaand", h.vrijstaand], h.woonopp && ["Woonopp.", h.woonopp], h.perceel && ["Perceel", h.perceel], h.bouwjaar && ["Bouwjaar", h.bouwjaar], h.ligging && ["Ligging", h.ligging]].filter(Boolean).map(([l, v]) => `<div class="${String(v).length > 22 ? "lang" : ""}"><span>${l}</span><b ${/^Nee/.test(v) ? 'style="color:var(--koraal)"' : ""}>${esc(v === "?" ? "Onbekend" : v)}</b></div>`).join("")}</div>
       <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap"><a href="${h.url}" target="_blank" rel="noopener">Meer foto's</a><a href="${kaartLink(h)}" target="_blank" rel="noopener">Op de kaart</a></div>
     </div>`;
@@ -449,9 +452,9 @@ function renderInner() {
   } else if (st.fase === "winnaar" && H[st.winnaar]) {
     const h = H[st.winnaar];
     m.innerHTML = `<div class="blok"><div class="groot-tekst pop" style="font-family:Bungee;font-size:22px;color:var(--geel)">De winnaar is</div>
-      ${swipe(h, "")}<h1>${esc(h.naam)}</h1>${prijsLabel(h).replace('class="pl"', 'class="pl groot"')}<div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>
+      <h1>${esc(h.naam)}</h1>${prijsLabel(h).replace('class="pl"', 'class="pl groot"')}<a class="groot" href="${h.url}" target="_blank" rel="noopener" style="display:grid;place-items:center;min-height:64px;border-radius:999px;background:var(--geel);color:#1b1300;font-weight:800;font-size:19px;text-decoration:none;box-shadow:0 0 0 4px rgba(255,209,102,.3)">Direct boeken op de site</a>${swipe(h, "")}<div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>
       <div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border-radius:16px;padding:10px"><img src="img/manfred.jpg" alt="Manny" style="width:96px;border-radius:12px;display:block"><div><b>„Viel Spaß, meine Herren!”</b><div class="dim">Manny geeft zijn zegen.</div></div></div>
-      <a class="groot" href="${h.url}" target="_blank" rel="noopener" style="display:grid;place-items:center;min-height:58px;border-radius:999px;background:var(--geel);color:#1b1300;font-weight:800;text-decoration:none">Direct boeken op de site</a></div>`;
+      <a class="groot" href="${h.url}" target="_blank" rel="noopener" style="display:grid;place-items:center;min-height:64px;border-radius:999px;background:var(--geel);color:#1b1300;font-weight:800;font-size:19px;text-decoration:none;box-shadow:0 0 0 4px rgba(255,209,102,.3)">Direct boeken op de site</a></div>`;
     koppelSwipe(m);
   }
 }
