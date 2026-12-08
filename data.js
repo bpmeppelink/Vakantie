@@ -209,8 +209,9 @@ const OPMERKINGEN = ["Te duur", "Te klein", "Liever 3 nachten", "Ziet er ongezel
 // Groot, opvallend prijslabel: totaal voor de hele woning + aantal nachten
 function scoreBadge(h) {
   if (!h.score) return "";
-  const m = h.score.match(/^([\d,]+(?: \/ 5)?)\s*\((\d+)/);
-  return `<span class="score">★ ${m ? m[1] : h.score}${m ? `<small>${m[2]} reviews</small>` : ""}</span>`;
+  const m = h.score.match(/^([\d,]+)(?: \/ (\d+))?\s*\((\d+)/);
+  if (!m) return `<div class="rscore"><b>★ ${esc(h.score)}</b></div>`;
+  return `<div class="rscore"><b>★ ${m[1]}<i>/${m[2] || 10}</i></b><small>${m[3]} reviews</small></div>`;
 }
 function prijsLabel(h) {
   const p = prijsInfo(h);

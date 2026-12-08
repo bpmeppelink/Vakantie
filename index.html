@@ -6,7 +6,7 @@
 <title>Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=37">
+<link rel="stylesheet" href="style.css?v=38">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -56,8 +56,12 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .collage .nummer { position: absolute; top: 14px; left: 14px; z-index: 2; font-family: Bungee; font-size: 1.2em; background: var(--geel); color: #1b1300; padding: 6px 16px; border-radius: 999px; }
 .collage .teller { position: absolute; right: 12px; bottom: 12px; z-index: 2; background: rgba(5, 25, 18, .85); padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: .85em; }
 .feit.geld b { color: var(--geel); }
-.score { display: inline-flex; align-items: baseline; gap: 8px; vertical-align: middle; font-family: Figtree, sans-serif; font-weight: 800; font-size: .45em; background: var(--geel); color: #1b1300; padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
-.score small { font-size: .6em; font-weight: 700; opacity: .75; }
+.prijsrij { display: grid; }
+.naamrij { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.rscore { flex: none; display: grid; align-content: center; justify-items: center; gap: 2px; background: var(--geel); color: #1b1300; border-radius: 16px; padding: 8px 18px; box-shadow: 0 0 0 4px rgba(255,209,102,.25), 0 8px 24px rgba(0,0,0,.35); }
+.rscore b { font-family: Bungee, sans-serif; font-weight: 400; font-size: clamp(30px, 2.8vw, 60px); line-height: 1; white-space: nowrap; }
+.rscore b i { font-style: normal; font-size: .45em; opacity: .7; margin-left: 2px; }
+.rscore small { font-weight: 800; font-size: clamp(12px, .9vw, 18px); opacity: .8; }
 .feiten.f3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
 .feiten.f3 .feit { padding: 6px 10px !important; border-radius: 10px; }
 .feiten.f3 .feit b { font-size: .98em !important; line-height: 1.2; }
@@ -263,8 +267,8 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=37"></script>
-<script src="net.js?v=37"></script>
+<script src="data.js?v=38"></script>
+<script src="net.js?v=38"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -659,8 +663,8 @@ function renderHuis() {
     </div>
     <div class="info rijs">
       <div class="plaats">${esc(h.plaats)}</div>
-      <h2>${esc(h.naam)} ${scoreBadge(h)}</h2>
-      <div class="prijs-top">${prijsLabel(h)}${prijsInfo(h) ? `<small>${esc(prijsInfo(h).periode)}${prijsInfo(h).afwijkend ? "" : ", hele woning"}</small>` : ""}${prijsInfo(h) && prijsInfo(h).noot ? `<small class="${prijsInfo(h).afwijkend ? "let" : ""}">${esc(prijsInfo(h).noot)}</small>` : ""}</div>
+      <div class="naamrij"><h2>${esc(h.naam)}</h2>${scoreBadge(h)}</div>
+      <div class="prijsrij"><div class="prijs-top">${prijsLabel(h)}${prijsInfo(h) ? `<small>${esc(prijsInfo(h).periode)}${prijsInfo(h).afwijkend ? "" : ", hele woning"}</small>` : ""}${prijsInfo(h) && prijsInfo(h).noot ? `<small class="${prijsInfo(h).afwijkend ? "let" : ""}">${esc(prijsInfo(h).noot)}</small>` : ""}</div></div>
       <div class="hl">${esc(h.highlight)}</div>
       <div class="feiten f3">
         ${feit("Slaapkamers", h.slaapkamers)}${feit("Badkamers", h.badkamers || "?")}${feit("Open haard", h.haard)}
