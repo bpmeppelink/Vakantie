@@ -127,12 +127,13 @@ const HUIZEN = [
     id: "lierneux", nr: 7, naam: "Heuvelverblijf met vijver", plaats: "Lierneux",
     kleur: "#0f4c5c",
     highlight: "Speelkamer met biljart, airhockey, tafelvoetbal en tafeltennis",
-    personen: "9", badkamers: "4", slaapkamers: "5", bedden: "?", haard: "Ja", vrijstaand: "Waarschijnlijk, check de site",
-    extras: ["Biljart en airhockey", "Open haard", "Tuin met vijver", "4 badkamers"],
-    feit: "400 m² op een heuvel met uitzicht op Baneux. De Baraque de Fraiture ligt op 5 km.",
+    personen: "9", badkamers: "4, plus aparte toiletten", slaapkamers: "5, één beneden en vier boven", bedden: "Mix van 2- en 1-persoons, aantallen niet vermeld", haard: "Ja", vrijstaand: "Ja, vrij op een heuvel",
+    extras: ["Biljart en airhockey", "Open haard", "Tuin met vijver", "Twee woonkamers"],
+    feit: "Twee woonkamers, grote tuin met vijver en BBQ. Winkels op 2,5 km, restaurants op 7 km.",
+    score: "4,3 / 5 (99 reviews)",
     prijs: "",
     woonopp: "400 m²",
-    ligging: "Op een heuvel met uitzicht op Baneux, 5 km van de Baraque de Fraiture",
+    ligging: "Op een heuvel met uitzicht op Baneux, 5 km van de Baraque de Fraiture (wandelen, skiën)",
     url: "https://www.belvilla.nl/be/100017903/?checkin=22%2F01%2F2027&checkout=25%2F01%2F2027",
     fotos: vrFotos("66000000/65570000/65569800/65569745", [["a7c70b46.jpg", "Buitenkant"], ["26f02157.jpg", "Woonkamer"], ["c034dd48.jpg", "Woonkamer"], ["bf2f4f43.jpg", "Keuken"], ["329cc7cf.jpg", "Tuin met vijver"]]).concat(bvFotos("100017903", ["214741_lsr_20140410539674472005.jpg", "214741_lsr_2014032730696677834.jpg", "214741_lsr_2014032730710957923.jpg"]))
   }
