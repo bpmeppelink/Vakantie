@@ -139,7 +139,7 @@ const HUIZEN = [
 // Rondes: hoeveel huizen door, en hoe je stemt
 const RONDES = [
   { nr: 1, titel: "De Kennismaking", uitleg: "Geef elk huis 1 tot 5 sterren", door: 5, soort: "sterren" },
-  { nr: 2, titel: "De Halve Finale", uitleg: "Kies je 2 favorieten", door: 3, soort: "kies", aantal: 2 },
+  { nr: 2, titel: "De Duels", uitleg: "Kies per duel welk huis doorgaat", door: 3, soort: "duel" },
   { nr: 3, titel: "De Finale", uitleg: "Kies je winnaar", door: 1, soort: "kies", aantal: 1 }
 ];
 

@@ -6,7 +6,7 @@
 <title>De Ardennen Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=19">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -60,6 +60,52 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .feit { padding: 9px 14px !important; }
 .feit b { font-size: 1.2em !important; }
 .info .wist { font-size: .95em; }
+/* duels */
+.duel { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 2vw; align-items: stretch; }
+.dk { background: var(--panel); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; position: relative; transition: transform .4s, box-shadow .4s, filter 1.5s; }
+.dk .dft { position: relative; aspect-ratio: 16/9; overflow: hidden; background: var(--panel2); }
+.dk .dft img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dk .rank { position: absolute; top: 14px; left: 14px; z-index: 3; font-family: Bungee; background: var(--geel); color: #1b1300; padding: 6px 14px; border-radius: 999px; }
+.dk .tx { padding: 1em 1.2em 1.3em; display: grid; gap: .5em; }
+.dk h3 { font-size: clamp(26px, 2.4vw, 48px); }
+.dk .hl { color: var(--geel); font-weight: 800; font-size: 1.15em; }
+.dk .mini { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dk .prijsr { font-family: Bungee; font-size: 1.6em; color: var(--geel); }
+.vs { display: grid; place-items: center; align-content: center; gap: 20px; }
+.vs b { font-family: Bungee; font-size: clamp(40px, 5vw, 110px); color: var(--koraal); line-height: 1; }
+.vs .klok { position: relative; top: auto; right: auto; width: clamp(110px, 9vw, 170px); }
+.dk .telling { position: absolute; right: 16px; bottom: 16px; z-index: 4; font-family: Bungee; font-size: clamp(40px, 4.5vw, 96px); background: rgba(5, 25, 18, .88); padding: 4px 22px; border-radius: 18px; opacity: 0; transform: scale(.5); transition: all .5s cubic-bezier(.2, 1.4, .4, 1); }
+.dk.toon .telling { opacity: 1; transform: none; }
+.dk.wint { box-shadow: 0 0 0 6px var(--groen), 0 20px 60px rgba(70, 211, 154, .35); transform: scale(1.03); }
+.dk .stempel { position: absolute; left: 50%; top: 45%; z-index: 6; transform: translate(-50%, -50%) rotate(-14deg) scale(2.5); opacity: 0; font-family: Bungee; font-size: clamp(40px, 5vw, 100px); padding: 6px 28px; border: 8px solid; border-radius: 16px; transition: all .35s cubic-bezier(.2, 1.4, .4, 1); pointer-events: none; white-space: nowrap; }
+.dk.wint .stempel { color: var(--groen); border-color: var(--groen); background: rgba(5, 25, 18, .7); }
+.dk.dood .stempel { color: #ff2a2a; border-color: #ff2a2a; background: rgba(20, 0, 0, .6); }
+.dk.stempel-aan .stempel { opacity: 1; transform: translate(-50%, -50%) rotate(-14deg) scale(1); }
+.dk.dood { transform: rotate(-1.5deg); }
+.dk.dood .dft img, .dk.dood .tx { filter: grayscale(.9) brightness(.7); transition: filter 1.5s; }
+.dk.schok { animation: schok .09s linear; }
+@keyframes schok { 25% { transform: translate(4px, -3px) } 50% { transform: translate(-5px, 2px) } 75% { transform: translate(3px, 4px) } }
+.gat { position: absolute; z-index: 4; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: radial-gradient(circle, #050200 0 22%, #3b2418 30%, rgba(90, 60, 40, .85) 38%, rgba(255, 255, 255, .25) 44%, transparent 60%); animation: pop .15s ease-out both; }
+.gat::after { content: ""; position: absolute; inset: -18px; background: repeating-conic-gradient(from 10deg, rgba(255, 255, 255, .5) 0 2deg, transparent 2deg 38deg); -webkit-mask: radial-gradient(circle, transparent 30%, #000 32%, transparent 70%); mask: radial-gradient(circle, transparent 30%, #000 32%, transparent 70%); }
+.spat { position: absolute; z-index: 3; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; background: radial-gradient(circle, rgba(150, 0, 0, .95) 0 30%, rgba(170, 0, 10, .7) 45%, transparent 70%); animation: pop .3s ease-out both; }
+.bloed { position: absolute; z-index: 3; width: var(--b); margin-left: calc(var(--b) / -2); height: 0; border-radius: 0 0 999px 999px; background: linear-gradient(#5a0000, #a8000c 30%, #c4001a); animation: druip var(--t) cubic-bezier(.5, 0, .9, .6) forwards; }
+.bloed::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: calc(var(--b) * 1.6); height: calc(var(--b) * 1.6); transform: translateX(-50%); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #c4001a; }
+@keyframes druip { to { height: var(--l); } }
+.rood { position: absolute; inset: 0; z-index: 2; background: radial-gradient(ellipse at 50% 30%, rgba(160, 0, 0, .35), rgba(90, 0, 0, .55)); opacity: 0; transition: opacity 2s; }
+.dk.dood .rood { opacity: 1; }
+/* schema ronde 2 */
+.schema { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2vw; }
+.schema .vak { background: var(--panel); border-radius: 20px; padding: 1.2em; display: grid; gap: .8em; align-content: start; }
+.schema .vak h3 { font-size: 1.4em; color: var(--geel); }
+.schema .rij2 { display: grid; grid-template-columns: 6em minmax(0, 1fr) auto; gap: 14px; align-items: center; background: var(--panel2); border-radius: 14px; padding: 8px; }
+.schema .rij2 img { width: 6em; height: 4em; object-fit: cover; border-radius: 10px; display: block; }
+.schema .rij2 b { font-size: 1.15em; }
+.schema .rij2 .sc { font-family: Bungee; font-size: 1.6em; }
+.schema .rij2.uit { opacity: .45; filter: grayscale(1); }
+.schema .rij2.uit b { text-decoration: line-through; text-decoration-color: #ff2a2a; text-decoration-thickness: 3px; }
+.schema .rij2.door { box-shadow: inset 0 0 0 3px var(--groen); }
+.meta { font-size: .8em; color: var(--dim); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-weight: 700; }
+.meta .geld { color: var(--geel); font-family: Bungee; font-size: 1.15em; }
 .prijsblok { grid-column: span 2; background: var(--panel2); }
 .prijsblok .pr { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 2px 0 4px; }
 .prijsblok .pr b { font-family: Bungee, sans-serif; font-size: 1.9em; color: var(--geel); line-height: 1; }
@@ -161,14 +207,16 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=17"></script>
-<script src="net.js?v=17"></script>
+<script src="data.js?v=19"></script>
+<script src="net.js?v=19"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
 const OPSLAG = "aq-host-v1";
 const BEDENKTIJD = 60; // seconden per huis in ronde 1
 const INTROTIJD = 6;   // seconden aftellen voor elke ronde
+const DUELTIJD = 30;   // seconden per duel
+const DUELPAUZE = 9;   // seconden uitslag van een duel, daarna vanzelf verder
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 const H = Object.fromEntries(HUIZEN.map(h => [h.id, h]));
 const params = new URLSearchParams(location.search);
@@ -181,7 +229,7 @@ let S;
 try { S = JSON.parse(localStorage.getItem(OPSLAG)); } catch (e) { S = null; }
 if (!S || !S.code || params.has("nieuw")) S = nieuwSpel();
 if (!S.spel) S.spel = Math.random().toString(36).slice(2, 10);
-function bewaar() { try { localStorage.setItem(OPSLAG, JSON.stringify(S)); } catch (e) {} }
+function bewaar() { try { localStorage.setItem(OPSLAG, JSON.stringify(S, (k, v) => k === "klaarTimer" ? undefined : v)); } catch (e) {} }
 
 let online = false, net = null, passief = false;
 const HOST = "h" + Math.random().toString(36).slice(2, 10); // dit tabblad
@@ -190,14 +238,18 @@ const joinUrl = () => new URL("stem.html?c=" + S.code + "&s=" + S.spel + (S.b ? 
 
 // ---------- scores ----------
 function huidigHuis() { return S.fase === "huis" ? S.ids[S.idx] : null; }
+function duelStemmen() { const st = S.stemmen[2] = S.stemmen[2] || {}; return st[S.duelIdx] = st[S.duelIdx] || {}; }
+function huidigDuel() { return S.duels && S.duels[S.duelIdx] ? S.duels[S.duelIdx] : null; }
+function klaarLijst() { return Object.keys((S.klaar || {})[S.ronde] || {}); }
 function gestemd() {
+  if (S.fase === "duel") return Object.keys(duelStemmen());
   const st = S.stemmen[S.ronde] || {};
   if (S.ronde === 1) { const h = huidigHuis(); return Object.keys(st).filter(p => st[p] && st[p][h]); }
   return Object.keys(st).filter(p => (st[p] || []).length);
 }
 function scores(r) {
   const st = S.stemmen[r] || {}, ids = r === 1 ? HUIZEN.map(h => h.id) : S.rondeIds[r];
-  const vorige = r > 1 ? Object.fromEntries((S.uitslag[r - 1] || []).map(x => [x.id, x.score])) : {};
+  const vorige = r > 1 ? Object.fromEntries((S.uitslag[1] || []).map(x => [x.id, x.score])) : {};
   const lijst = ids.map(id => {
     let score = 0;
     for (const p in st) {
@@ -216,7 +268,10 @@ function publiceer() {
   bewaar();
   if (!net) return;
   laatstGestuurd = Date.now();
-  net.stuur("state", { host: HOST, spel: S.spel, fase: S.fase, ronde: S.ronde, ids: S.ids, huis: huidigHuis(), idx: S.idx, spelers: S.spelers, gestemd: gestemd(), winnaar: S.winnaar || null, klok: klokInfo(), intro: S.fase === "intro" && S.introEind ? Math.max(0, S.introEind - Date.now()) : null, t: Date.now() }, true);
+  net.stuur("state", { host: HOST, spel: S.spel, fase: S.fase, ronde: S.ronde, ids: S.ids, huis: huidigHuis(), idx: S.idx, spelers: S.spelers, gestemd: gestemd(), winnaar: S.winnaar || null, klok: klokInfo(), intro: S.fase === "intro" && S.introEind ? Math.max(0, S.introEind - Date.now()) : null,
+    duel: (S.fase === "duel" || S.fase === "duelUit") && huidigDuel() ? { idx: S.duelIdx, n: S.duels.length, a: huidigDuel()[0], b: huidigDuel()[1] } : null,
+    duelUit: S.fase === "duelUit" && S.duelRes ? S.duelRes[S.duelIdx] : null,
+    klaar: S.fase === "uitslag" ? klaarLijst() : [], t: Date.now() }, true);
 }
 function bericht(soort, d) {
   if (soort === "state") {
@@ -234,6 +289,25 @@ function bericht(soort, d) {
   }
   if (soort === "stem") {
     if (!S.spelers[pid] || d.ronde !== S.ronde || d.spel !== S.spel) return;
+    if (d.klaar) {
+      if (S.fase !== "uitslag" || S.ronde >= 3) return;
+      S.klaar = S.klaar || {}; S.klaar[S.ronde] = S.klaar[S.ronde] || {};
+      if (S.klaar[S.ronde][pid]) return;
+      S.klaar[S.ronde][pid] = true;
+      publiceer(); renderBalk();
+      if (klaarLijst().length >= Object.keys(S.spelers).length && !S.klaarTimer) {
+        S.klaarTimer = setTimeout(() => { S.klaarTimer = null; if (S.fase === "uitslag") volgende(true); }, 1800);
+      }
+      return;
+    }
+    if (S.fase === "duel") {
+      const du = huidigDuel(), st = duelStemmen();
+      if (!du || d.duel !== S.duelIdx || !du.includes(d.keuze) || st[pid]) return;
+      st[pid] = d.keuze;
+      publiceer(); renderBalk();
+      if (Object.keys(st).length >= Object.keys(S.spelers).length && S.klok && klokRest() > 2500) { S.klok.eind = Date.now() + 2500; S.klok.pauze = null; }
+      return;
+    }
     const st = S.stemmen[S.ronde] = S.stemmen[S.ronde] || {};
     if (S.ronde === 1 && S.fase === "huis") {
       const n = Math.round(+d.sterren);
@@ -320,13 +394,16 @@ function fluit(duur) {
   n.connect(hp); hp.connect(ng); ng.connect(uit); n.start(t); n.stop(t + duur);
 }
 function startKlok(metFluit) {
-  if (S.fase === "huis") { S.klok = { eind: Date.now() + BEDENKTIJD * 1000, pauze: null }; laatsteSec = null; if (metFluit) fluit(.45); }
-  else S.klok = null;
+  if (S.fase === "huis" || S.fase === "duel") {
+    const tot = (S.fase === "duel" ? DUELTIJD : BEDENKTIJD) * 1000;
+    S.klok = { eind: Date.now() + tot, pauze: null, totaal: tot }; laatsteSec = null; if (metFluit) fluit(.45);
+  } else S.klok = null;
 }
+function klokTotaal() { return (S.klok && S.klok.totaal) || BEDENKTIJD * 1000; }
 function klokRest() { return S.klok ? (S.klok.pauze != null ? S.klok.pauze : S.klok.eind - Date.now()) : null; }
-function klokInfo() { return S.fase === "huis" && S.klok ? { rest: Math.max(0, klokRest()), pauze: S.klok.pauze != null, totaal: BEDENKTIJD * 1000 } : null; }
+function klokInfo() { return (S.fase === "huis" || S.fase === "duel") && S.klok ? { rest: Math.max(0, klokRest()), pauze: S.klok.pauze != null, totaal: klokTotaal() } : null; }
 function pauzeer() {
-  if (S.fase !== "huis" || !S.klok) return;
+  if ((S.fase !== "huis" && S.fase !== "duel") || !S.klok) return;
   if (S.klok.pauze != null) { S.klok.eind = Date.now() + S.klok.pauze; S.klok.pauze = null; }
   else S.klok.pauze = Math.max(0, S.klok.eind - Date.now());
   publiceer(); renderBalk(); klokLus();
@@ -350,12 +427,16 @@ function klokLus() {
     if (r <= 0) { S.introEind = null; volgende(true); }
     return;
   }
+  if (S.fase === "duelUit" && S.autoEind) {
+    if (Date.now() >= S.autoEind) { S.autoEind = null; volgende(true); }
+    return;
+  }
   const el = document.getElementById("klok");
-  if (S.fase !== "huis" || !S.klok) { if (el) el.classList.add("hidden"); return; }
+  if ((S.fase !== "huis" && S.fase !== "duel") || !S.klok) { if (el) el.classList.add("hidden"); return; }
   const rest = Math.max(0, klokRest()), sec = Math.ceil(rest / 1000), gepauzeerd = S.klok.pauze != null;
   if (el) {
     el.classList.remove("hidden");
-    el.querySelector(".ring").setAttribute("stroke-dashoffset", (326.7 * (1 - rest / (BEDENKTIJD * 1000))).toFixed(1));
+    el.querySelector(".ring").setAttribute("stroke-dashoffset", (326.7 * (1 - rest / klokTotaal())).toFixed(1));
     el.querySelector("b").textContent = gepauzeerd ? "Pauze" : sec;
     el.classList.toggle("krap", !gepauzeerd && sec <= 5);
     el.classList.toggle("pauze", gepauzeerd);
@@ -366,7 +447,7 @@ function klokLus() {
   if (laatsteSec !== null && kwart !== laatsteSec && rest > 0) {
     const stap = rest > 10000 ? 4 : rest > 5000 ? 2 : 1;
     if (kwart % stap === 0) {
-      const spanning = 1 - rest / (BEDENKTIJD * 1000);
+      const spanning = 1 - rest / klokTotaal();
       tik(Math.floor(kwart / stap) % 2 === 0, spanning, kwart % 4 === 0);
     }
   }
@@ -380,29 +461,55 @@ function volgende(automatisch) {
   if (passief) return;
   const was = S.fase;
   if (S.fase === "lobby") { S.fase = "intro"; S.ronde = 1; S.ids = HUIZEN.map(h => h.id); S.rondeIds = { 1: S.ids.slice() }; S.idx = 0; }
-  else if (S.fase === "intro") { S.fase = S.ronde === 1 ? "huis" : "stem"; S.idx = 0; }
+  else if (S.fase === "intro") {
+    S.idx = 0;
+    if (S.ronde === 1) S.fase = "huis";
+    else if (S.ronde === 2) {
+      const t = S.ids; // top 5 uit ronde 1, op volgorde
+      S.bye = t[0]; S.duels = [[t[1], t[4]], [t[2], t[3]]].filter(d => d[0] && d[1]); S.duelIdx = 0; S.duelRes = []; S.stemmen[2] = {};
+      S.fase = "duel";
+    } else S.fase = "stem";
+  }
+  else if (S.fase === "duel") { duelOnthul(); S.fase = "duelUit"; S.autoEind = Date.now() + DUELPAUZE * 1000; }
+  else if (S.fase === "duelUit") {
+    S.autoEind = null;
+    if (S.duelIdx < S.duels.length - 1) { S.duelIdx++; S.fase = "duel"; }
+    else S.fase = "uitslag";
+  }
   else if (S.fase === "huis") { if (S.idx < S.ids.length - 1) S.idx++; else { S.uitslag[1] = scores(1); S.fase = "uitslag"; } }
   else if (S.fase === "stem") { S.uitslag[S.ronde] = scores(S.ronde); S.fase = "uitslag"; }
   else if (S.fase === "uitslag") {
-    const door = S.uitslag[S.ronde].slice(0, RONDES[S.ronde - 1].door).map(x => x.id);
+    if (S.klaarTimer) { clearTimeout(S.klaarTimer); S.klaarTimer = null; }
+    const door = S.ronde === 2 ? [S.bye].concat(S.duelRes.map(r => r.w)).filter(Boolean) : S.uitslag[S.ronde].slice(0, RONDES[S.ronde - 1].door).map(x => x.id);
     if (S.ronde === 3) { S.winnaar = door[0]; S.fase = "winnaar"; }
     else { S.ronde++; S.ids = door; S.rondeIds[S.ronde] = door; S.fase = "intro"; }
   }
   else if (S.fase === "winnaar") return;
   S.introEind = S.fase === "intro" ? Date.now() + INTROTIJD * 1000 : null;
-  const naFluit = automatisch && was === "huis";
+  const naFluit = automatisch && (was === "huis" || was === "duel");
   startKlok(!naFluit);
-  if (naFluit && S.fase === "huis") setTimeout(() => fluit(.45), 1300);
+  if (naFluit && (S.fase === "huis" || S.fase === "duel")) setTimeout(() => fluit(.45), 1300);
   publiceer(); render();
 }
 function terug() {
   if (passief) return;
   if (S.fase === "huis" && S.idx > 0) S.idx--;
   else if (S.fase === "huis" || S.fase === "stem") { S.fase = "intro"; S.introEind = Date.now() + INTROTIJD * 1000; }
+  else if (S.fase === "duel" && S.duelIdx > 0) { S.duelIdx--; delete (S.stemmen[2] || {})[S.duelIdx]; S.duelRes.length = S.duelIdx; }
+  else if (S.fase === "duel") { S.fase = "intro"; S.introEind = Date.now() + INTROTIJD * 1000; }
+  else if (S.fase === "duelUit") { S.fase = "duel"; S.autoEind = null; delete (S.stemmen[2] || {})[S.duelIdx]; S.duelRes.length = S.duelIdx; }
+  else if (S.fase === "uitslag" && S.ronde === 2) { S.fase = "duelUit"; S.autoEind = null; }
   else if (S.fase === "uitslag") S.fase = S.ronde === 1 ? "huis" : "stem";
   else return;
   startKlok(true);
   publiceer(); render();
+}
+function duelOnthul() {
+  const [a, b] = huidigDuel(), st = duelStemmen();
+  let va = 0, vb = 0; for (const p in st) { if (st[p] === a) va++; else if (st[p] === b) vb++; }
+  const r1 = Object.fromEntries((S.uitslag[1] || []).map(x => [x.id, x.score]));
+  const w = va > vb ? a : vb > va ? b : ((r1[a] || 0) >= (r1[b] || 0) ? a : b);
+  S.duelRes[S.duelIdx] = { a, b, va, vb, w, l: w === a ? b : a, gelijk: va === vb };
 }
 function opnieuw() {
   const huidige = S.spelers;
@@ -456,13 +563,13 @@ function renderLobby() {
 function renderIntro() {
   const R = RONDES[S.ronde - 1];
   const tekst = S.ronde === 1 ? `We lopen alle ${S.ids.length} huizen langs. Daarna gaan de beste ${R.door} door.`
-    : S.ronde === 2 ? `Nog ${S.ids.length} huizen over. Alleen de beste ${R.door} halen de finale.` : `Nog ${S.ids.length} huizen. Eén wordt het.`;
+    : S.ronde === 2 ? `${esc(H[S.ids[0]].naam)} staat als nummer 1 al in de finale. Nummer 2 tegen 5 en nummer 3 tegen 4 strijden om de andere twee plekken. Wie verliest, wordt neergeknald.` : `Nog ${S.ids.length} huizen. Eén wordt het.`;
   return `<section class="intro">
     <div class="nr pop">Ronde ${S.ronde}</div>
     <h2 class="rijs">${R.titel}</h2>
     <p class="rijs" style="color:var(--geel);font-weight:800">${R.uitleg} op je telefoon</p>
     <p class="dim rijs">${tekst}</p>
-    <p class="rijs" style="font-size:1.4em;font-weight:800">${S.ronde === 1 ? "Het eerste huis komt over" : "Stemmen begint over"} <span id="introKlok" style="font-family:Bungee;color:var(--geel);font-size:1.6em">${INTROTIJD}</span></p>
+    <p class="rijs" style="font-size:1.4em;font-weight:800">${S.ronde === 1 ? "Het eerste huis komt over" : S.ronde === 2 ? "Het eerste duel begint over" : "Stemmen begint over"} <span id="introKlok" style="font-family:Bungee;color:var(--geel);font-size:1.6em">${INTROTIJD}</span></p>
   </section>`;
 }
 function renderHuis() {
@@ -513,6 +620,7 @@ function renderStem() {
   }).join("")}</div>`;
 }
 function renderUitslag() {
+  if (S.ronde === 2) return renderSchema();
   const lijst = S.uitslag[S.ronde] || [], door = RONDES[S.ronde - 1].door;
   const max = Math.max(1, ...lijst.map(x => x.score));
   const eenheid = S.ronde === 1 ? "sterren" : "stemmen";
@@ -521,7 +629,8 @@ function renderUitslag() {
     const h = H[x.id], isDoor = i < door;
     return `<div class="rij verborgen ${isDoor ? "door" : "uit"}" data-w="${Math.round(x.score / max * 100)}">
       <div class="pos">${i + 1}</div>${img(h.fotos[0])}
-      <div><div class="nm">${esc(h.naam)}${prijsInfo(h) ? nachtBadge(prijsInfo(h), true) : ""}<span class="tag">${S.ronde === 3 ? (i === 0 ? "Winnaar" : "Net niet") : isDoor ? "Door" : "Eruit"}</span></div><div class="bar"><i></i></div></div>
+      <div><div class="nm">${esc(h.naam)}<span class="tag">${S.ronde === 3 ? (i === 0 ? "Winnaar" : "Net niet") : isDoor ? "Door" : "Eruit"}</span></div><div class="bar"><i></i></div>
+      <div class="meta">${prijsInfo(h) ? `<span class="geld">${prijsInfo(h).totaal}</span><span>voor</span>${nachtBadge(prijsInfo(h), true)}` : `<span>Prijs onbekend</span>`}<span>${h.haard.startsWith("Ja") ? "Open haard" : h.haard === "?" ? "Open haard onbekend" : "Geen open haard"}</span></div></div>
       <div class="sc">${x.score}</div></div>`;
   }).join("")}</div>`;
 }
@@ -535,6 +644,71 @@ function renderWinnaar() {
     <p><a href="${h.url}" target="_blank" rel="noopener">Bekijk en boek op de site</a></p></div>
   </section>`;
 }
+function rangVan(id) { const i = (S.uitslag[1] || []).findIndex(x => x.id === id); return i + 1; }
+function duelKaart(id, kant, res) {
+  const h = H[id], p = prijsInfo(h);
+  const tel = res ? (kant === "a" ? res.va : res.vb) : null;
+  return `<article class="dk" id="dk-${kant}">
+    <div class="dft">${img(h.fotos[0])}<span class="rank">Nr. ${rangVan(id)} uit ronde 1</span><div class="rood"></div>${res ? `<div class="telling">${tel}</div>` : ""}</div>
+    <div class="stempel">${res && res.w === id ? "Door!" : "Eruit!"}</div>
+    <div class="tx"><h3>${esc(h.naam)}</h3><div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>
+      <div class="mini">${p ? `<span class="prijsr">${p.totaal}</span>${nachtBadge(p, true)}` : `<span class="pill">Prijs onbekend</span>`}</div>
+      <div class="mini"><span class="pill">${esc(h.personen)} pers.</span>${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}${h.vrijstaand.startsWith("Ja") ? `<span class="pill">Vrijstaand</span>` : ""}${h.extras.filter(x => !/haard/i.test(x)).slice(0, 2).map(x => `<span class="pill">${esc(x)}</span>`).join("")}</div>
+    </div></article>`;
+}
+function renderDuel() {
+  const [a, b] = huidigDuel(), res = S.fase === "duelUit" ? S.duelRes[S.duelIdx] : null;
+  return `<div class="kop"><h2><small>Ronde 2, duel ${S.duelIdx + 1} van ${S.duels.length}</small>Nummer ${rangVan(a)} tegen nummer ${rangVan(b)}</h2>
+    <p>${res ? (res.gelijk ? "Gelijkspel! De meeste sterren uit ronde 1 beslissen." : "De groep heeft gesproken…") : `Kies op je telefoon wie doorgaat. ${esc(H[S.bye].naam)} staat al in de finale.`}</p></div>
+  <div class="duel">${duelKaart(a, "a", res)}
+    <div class="vs">${res ? "" : `<div class="klok" id="klok"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="ring" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><b>${DUELTIJD}</b></div>`}<b>VS</b></div>
+  ${duelKaart(b, "b", res)}</div>`;
+}
+function renderSchema() {
+  const rij = (id, sc, kl) => { const h = H[id], p = prijsInfo(h); return `<div class="rij2 ${kl}">${img(h.fotos[0])}<div><b>${esc(h.naam)}</b><div class="meta">${p ? `<span class="geld">${p.totaal}</span>${nachtBadge(p, true)}` : ""}</div></div><span class="sc">${sc}</span></div>`; };
+  return `<div class="kop"><h2><small>Uitslag ronde 2</small>Deze 3 gaan naar de finale</h2><p class="dim">Stemmen per duel</p></div>
+  <div class="schema">
+    <div class="vak pop"><h3>Direct door</h3>${rij(S.bye, "Nr. 1", "door")}<p class="dim" style="margin:0">Hoogste score in ronde 1, dus meteen naar de finale.</p></div>
+    ${S.duelRes.map((r, i) => `<div class="vak pop" style="animation-delay:${.3 + i * .3}s"><h3>Duel ${i + 1}</h3>${rij(r.a, r.va, r.w === r.a ? "door" : "uit")}${rij(r.b, r.vb, r.w === r.b ? "door" : "uit")}${r.gelijk ? `<p class="dim" style="margin:0">Gelijkspel, de sterren uit ronde 1 beslisten.</p>` : ""}</div>`).join("")}
+  </div>`;
+}
+// ---------- mitrailleur ----------
+function knal() {
+  const c = geluid && audio(); if (!c) return;
+  const t = c.currentTime, uit = master(c);
+  const n = ruis(c, .12), lp = c.createBiquadFilter(), g = c.createGain();
+  lp.type = "lowpass"; lp.frequency.setValueAtTime(5000 + Math.random() * 2000, t); lp.frequency.exponentialRampToValueAtTime(400, t + .1);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(4.5, t + .003); g.gain.exponentialRampToValueAtTime(.001, t + .11);
+  n.connect(lp); lp.connect(g); g.connect(uit); n.start(t); n.stop(t + .12);
+  const o = c.createOscillator(), og = c.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(140 + Math.random() * 30, t); o.frequency.exponentialRampToValueAtTime(40, t + .09);
+  og.gain.setValueAtTime(1.6, t); og.gain.exponentialRampToValueAtTime(.001, t + .1);
+  o.connect(og); og.connect(uit); o.start(t); o.stop(t + .11);
+}
+function schiet(kaart) {
+  const ft = kaart.querySelector(".dft"); if (!ft) return;
+  const schoten = 18, gaten = [];
+  for (let i = 0; i < schoten; i++) setTimeout(() => {
+    const x = 8 + Math.random() * 84, y = 8 + Math.random() * 70;
+    gaten.push([x, y]);
+    if (Math.random() < .5) { const sp = document.createElement("div"); sp.className = "spat"; sp.style.left = x + "%"; sp.style.top = y + "%"; ft.appendChild(sp); }
+    const g = document.createElement("div"); g.className = "gat"; g.style.left = x + "%"; g.style.top = y + "%"; ft.appendChild(g);
+    knal();
+    kaart.classList.remove("schok"); void kaart.offsetWidth; kaart.classList.add("schok");
+  }, i * 80 + (i > 9 ? 260 : 0));
+  setTimeout(() => {
+    kaart.classList.add("dood", "stempel-aan");
+    gaten.slice().sort(() => Math.random() - .5).slice(0, 9).forEach(([x, y], k) => {
+      const d = document.createElement("div"); d.className = "bloed";
+      d.style.left = x + "%"; d.style.top = y + "%";
+      d.style.setProperty("--b", (8 + Math.random() * 10) + "px");
+      d.style.setProperty("--l", (25 + Math.random() * (95 - y)) + "%");
+      d.style.setProperty("--t", (2.2 + Math.random() * 2.5) + "s");
+      d.style.animationDelay = (k * .15) + "s";
+      ft.appendChild(d);
+    });
+  }, schoten * 80 + 500);
+}
 function confetti() {
   const c = $("#confetti"), kl = ["#ffd23f", "#ff6b4a", "#46d39a", "#f6f3ea", "#2e86ab"];
   c.innerHTML = Array.from({ length: 160 }, () => `<i style="left:${Math.random() * 100}%;background:${kl[Math.floor(Math.random() * kl.length)]};animation-duration:${3 + Math.random() * 4}s;animation-delay:${Math.random() * 3}s;transform:rotate(${Math.random() * 360}deg)"></i>`).join("");
@@ -544,7 +718,11 @@ function renderBalk() {
   const b = $("#balk");
   const spelers = Object.entries(S.spelers);
   let wie = "";
-  if (S.fase === "huis" || S.fase === "stem") {
+  if (S.fase === "uitslag" && S.ronde < 3) {
+    const k = new Set(klaarLijst());
+    wie = `<span style="font-weight:800;margin-right:6px">${k.size} van ${spelers.length} klaar voor ronde ${S.ronde + 1}</span>` +
+      spelers.map(([p, n]) => `<span class="pill ${k.has(p) ? "ok" : "nog"}">${esc(n)}</span>`).join("");
+  } else if (S.fase === "huis" || S.fase === "stem" || S.fase === "duel") {
     const g = new Set(gestemd());
     wie = `<span style="font-weight:800;margin-right:6px">${g.size} van ${spelers.length} gestemd</span>` +
       spelers.map(([p, n]) => `<span class="pill ${g.has(p) ? "ok" : "nog"}">${esc(n)}</span>`).join("");
@@ -552,12 +730,12 @@ function renderBalk() {
     wie = `<span class="dim">${spelers.length} ${spelers.length === 1 ? "speler" : "spelers"} binnen</span>`;
   }
   if (S.fase !== "lobby") wie = `<span class="pill" style="background:var(--geel);color:#1b1300">Code ${S.code}</span>` + wie;
-  const label = { lobby: "Start de quiz", intro: S.ronde === 1 ? "Nu meteen starten" : "Nu meteen stemmen", huis: S.idx < S.ids.length - 1 ? "Volgend huis" : "Naar de uitslag", stem: "Toon uitslag", uitslag: S.ronde === 3 ? "Onthul de winnaar" : `Naar ronde ${S.ronde + 1}`, winnaar: "" }[S.fase];
+  const label = { lobby: "Start de quiz", intro: S.ronde === 1 ? "Nu meteen starten" : "Nu meteen stemmen", huis: S.idx < S.ids.length - 1 ? "Volgend huis" : "Naar de uitslag", stem: "Toon uitslag", duel: "Nu onthullen", duelUit: S.duelIdx < (S.duels || []).length - 1 ? "Volgend duel" : "Naar de uitslag", uitslag: S.ronde === 3 ? "Onthul de winnaar" : `Naar ronde ${S.ronde + 1}`, winnaar: "" }[S.fase];
   b.innerHTML = `<span class="net ${online ? "aan" : ""}" title="${online ? "Verbonden" : "Niet verbonden"}"></span><div class="wie">${wie}</div>
-    ${S.fase === "huis" && S.klok ? `<button class="ghost" id="bPauze">${S.klok.pauze != null ? "Klok verder" : "Pauze"}</button>` : ""}
+    ${(S.fase === "huis" || S.fase === "duel") && S.klok ? `<button class="ghost" id="bPauze">${S.klok.pauze != null ? "Klok verder" : "Pauze"}</button>` : ""}
     <button class="ghost" id="bGeluid" title="Geluid aan of uit">${geluid ? "Geluid uit" : "Geluid aan"}</button>
     ${S.fase === "huis" ? `<button class="ghost" id="bAlbum">Alle foto's</button>` : ""}
-    ${["huis", "stem", "uitslag"].includes(S.fase) ? `<button class="ghost" id="bTerug">Terug</button>` : ""}
+    ${["huis", "stem", "uitslag", "duel", "duelUit"].includes(S.fase) ? `<button class="ghost" id="bTerug">Terug</button>` : ""}
     ${S.fase === "lobby" ? `<button class="ghost" id="bNieuw" title="Nieuwe code, iedereen moet opnieuw meedoen">Nieuwe code</button>` : `<button class="ghost" id="bStart">Nieuw spel</button>`}
     ${label ? `<button id="bVerder" ${S.fase === "lobby" && !spelers.length ? "disabled" : ""}>${label}</button>` : ""}`;
   $("#bVerder") && ($("#bVerder").onclick = () => volgende());
@@ -575,7 +753,7 @@ function render() {
   album(false);
   $("#confetti").innerHTML = "";
   const m = $("#scherm");
-  m.innerHTML = { lobby: renderLobby, intro: renderIntro, huis: renderHuis, stem: renderStem, uitslag: renderUitslag, winnaar: renderWinnaar }[S.fase]();
+  m.innerHTML = { lobby: renderLobby, intro: renderIntro, huis: renderHuis, stem: renderStem, uitslag: renderUitslag, winnaar: renderWinnaar, duel: renderDuel, duelUit: renderDuel }[S.fase]();
   renderBalk();
   if (S.fase === "huis") {
     const fotos = [...document.querySelectorAll("#hoofd img")];
@@ -586,7 +764,14 @@ function render() {
       fotos[i].classList.add("zicht");
     }, 3500);
   }
-  if (S.fase === "uitslag") {
+  if (S.fase === "duelUit") {
+    const res = S.duelRes[S.duelIdx];
+    const w = $(res.w === res.a ? "#dk-a" : "#dk-b"), l = $(res.w === res.a ? "#dk-b" : "#dk-a");
+    setTimeout(() => { w.classList.add("toon"); l.classList.add("toon"); }, 500);
+    setTimeout(() => schiet(l), 1600);
+    setTimeout(() => w.classList.add("wint", "stempel-aan"), 1600 + 18 * 80 + 600);
+  }
+  if (S.fase === "uitslag" && S.ronde !== 2) {
     const rijen = [...document.querySelectorAll(".rij")];
     rijen.slice().reverse().forEach((r, k) => setTimeout(() => {
       r.classList.remove("verborgen"); r.classList.add("rijs");
@@ -597,7 +782,8 @@ function render() {
 }
 
 if (S.fase === "intro" && (!S.introEind || S.introEind < Date.now())) S.introEind = Date.now() + INTROTIJD * 1000;
-if (S.fase === "huis" && (!S.klok || (S.klok.pauze == null && S.klok.eind < Date.now()))) startKlok(false);
+if (S.fase === "duelUit" && (!S.autoEind || S.autoEind < Date.now())) S.autoEind = Date.now() + DUELPAUZE * 1000;
+if ((S.fase === "huis" || S.fase === "duel") && (!S.klok || (S.klok.pauze == null && S.klok.eind < Date.now()))) startKlok(false);
 render();
 start();
 }
