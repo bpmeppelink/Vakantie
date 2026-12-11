@@ -7,7 +7,7 @@
 <title>Stem mee, Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=49">
+<link rel="stylesheet" href="style.css?v=50">
 <style>
 body { padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
@@ -163,8 +163,8 @@ a { color: var(--geel); }
 <main id="m"><p class="dim">Laden…</p></main>
 
 <script src="lib/mqtt.min.js"></script>
-<script src="data.js?v=49"></script>
-<script src="net.js?v=49"></script>
+<script src="data.js?v=50"></script>
+<script src="net.js?v=50"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -386,8 +386,8 @@ function renderInner() {
     }
     m.innerHTML = `<div class="blok">
       ${klok ? `<div class="klokbalk" id="kb"><div class="spoor"><i></i></div><span></span></div>` : ""}
-      ${letOp(h)}
       ${swipe(h, `Huis ${st.idx + 1} van ${st.ids.length}`)}
+      ${letOp(h)}
       <div class="sitelinks"><a href="${h.url}" target="_blank" rel="noopener">📷 Alle foto's op de site</a><a href="${kaartLink(h)}" target="_blank" rel="noopener">📍 Op de kaart</a></div>
       <div class="naamrij"><div><h2>${esc(h.naam)}</h2><div class="dim">${esc(h.plaats)}</div></div>${scoreBadge(h)}</div>
       <div class="prijsr">${prijsLabel(h).replace('class="pl"', 'class="pl groot"')}${prijsInfo(h) ? `<small class="dim">Hele woning, ${esc(prijsInfo(h).periode)}</small>` : ""}${prijsInfo(h) && prijsInfo(h).afwijkend ? `<small style="color:var(--koraal);font-weight:800">Andere datum! ${esc(prijsInfo(h).noot)}</small>` : ""}</div>
