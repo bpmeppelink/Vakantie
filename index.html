@@ -6,7 +6,7 @@
 <title>Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=63">
+<link rel="stylesheet" href="style.css?v=64">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -324,8 +324,8 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=63"></script>
-<script src="net.js?v=63"></script>
+<script src="data.js?v=64"></script>
+<script src="net.js?v=64"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -512,6 +512,38 @@ function tik(hoog, spanning, dreun) {
     dg.gain.setValueAtTime(.9 + spanning * .6, t); dg.gain.exponentialRampToValueAtTime(.001, t + .22);
     d.connect(dg); dg.connect(uit); d.start(t); d.stop(t + .25);
   }
+}
+// Tadaaa bij de onthulling: korte roffel, bekkenslag en een koperen ta-daaa
+function tadaa() {
+  const c = geluid && audio(); if (!c) return;
+  const t0 = c.currentTime + .05, uit = master(c);
+  // roffel
+  for (let i = 0; i < 22; i++) {
+    const t = t0 + i * .032, n = ruis(c, .05), bp = c.createBiquadFilter(), g = c.createGain();
+    bp.type = "bandpass"; bp.frequency.value = 1800; bp.Q.value = .8;
+    const v = .08 + .32 * (i / 21);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .045);
+    n.connect(bp); bp.connect(g); g.connect(uit); n.start(t); n.stop(t + .05);
+  }
+  const hit = t0 + .74;
+  // bekken
+  const cr = ruis(c, 2), hp = c.createBiquadFilter(), cg = c.createGain();
+  hp.type = "highpass"; hp.frequency.value = 5000; cg.gain.setValueAtTime(.35, hit); cg.gain.exponentialRampToValueAtTime(.001, hit + 1.8);
+  cr.connect(hp); hp.connect(cg); cg.connect(uit); cr.start(hit); cr.stop(hit + 2);
+  // ta ... daaa
+  const akkoord = [261.6, 329.6, 392, 523.3, 659.3];
+  const noot = (start, duur, mul, vol) => akkoord.forEach((f, k) => [-6, 6].forEach(det => {
+    const o = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain();
+    o.type = "sawtooth"; o.frequency.value = f * mul; o.detune.value = det;
+    lp.type = "lowpass"; lp.frequency.setValueAtTime(600, start); lp.frequency.linearRampToValueAtTime(3200, start + .08); lp.frequency.linearRampToValueAtTime(1800, start + duur);
+    const v = vol / akkoord.length;
+    g.gain.setValueAtTime(0, start); g.gain.linearRampToValueAtTime(v, start + .03);
+    g.gain.setValueAtTime(v * .85, start + duur - .25); g.gain.linearRampToValueAtTime(0, start + duur);
+    if (duur > 1) { const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.5; lg.gain.value = 7; lfo.connect(lg); lg.connect(o.detune); lfo.start(start + .3); lfo.stop(start + duur); }
+    o.connect(lp); lp.connect(g); g.connect(uit); o.start(start); o.stop(start + duur + .05);
+  }));
+  noot(hit, .16, .75, .55);
+  noot(hit + .2, 1.9, 1, .6);
 }
 function fluit(duur) {
   const c = geluid && audio(); if (!c) return;
@@ -797,7 +829,7 @@ function renderWinnaar() {
     <div class="manfred"><div class="ballon">${esc(h.naam)} hat meinen Segen. Viel Spaß, meine Herren!<small>Manny</small></div><img src="img/manfred.jpg" alt="Manny steekt zijn duim op"></div>
   </section>${renderEindstand()}`;
 }
-let winTimer = null;
+let winTimer = null, tadaaVoor = null;
 function winCarrousel() {
   clearInterval(winTimer);
   winTimer = setInterval(() => {
@@ -957,6 +989,7 @@ function render() {
   if (S.fase !== "winnaar") topOpen = false;
   if (S.fase === "winnaar") {
     confetti(); winCarrousel();
+    if (tadaaVoor !== S.spel + S.winnaar) { tadaaVoor = S.spel + S.winnaar; tadaa(); }
     const es = $("#eindstand"); if (es) es.classList.toggle("open", topOpen);
   }
 }
