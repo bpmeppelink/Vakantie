@@ -6,7 +6,7 @@
 <title>Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=55">
+<link rel="stylesheet" href="style.css?v=56">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -73,6 +73,9 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .feiten.f3 .feit b { font-size: .98em !important; line-height: 1.2; }
 .feiten.f3 .feit span { font-size: .72em; }
 .feiten.f3 .feit.breed { grid-column: 1 / -1; }
+.feiten.f3 .feit.top { background: var(--geel) !important; color: #1b1300; }
+.feiten.f3 .feit.top span { color: #1b1300; opacity: .75; font-weight: 800; }
+.feiten.f3 .feit.top b { font-size: 1.15em !important; }
 .feiten.f3 .feit.onb b { font-size: .85em !important; }
 .huis .info .extras .pill { padding: 4px 11px; font-size: .85em; }
 .huis .info .wist { font-size: .85em; }
@@ -90,7 +93,7 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 /* duels */
 .duel { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 2vw; align-items: stretch; }
 .dk { background: var(--panel); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; position: relative; transition: transform .4s, box-shadow .4s, filter 1.5s; }
-.dk .dft { position: relative; aspect-ratio: 16/9; overflow: hidden; background: var(--panel2); }
+.dk .dft { position: relative; aspect-ratio: 2/1; overflow: hidden; background: var(--panel2); }
 .dk .dft img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .dk .rank { position: absolute; top: 14px; left: 14px; z-index: 3; font-family: Bungee; background: var(--geel); color: #1b1300; padding: 6px 14px; border-radius: 999px; }
 .dk .tx { padding: 1em 1.2em 1.3em; display: grid; gap: .5em; }
@@ -240,6 +243,8 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .rijen.veel .rij img { width: 6em; height: 4em; }
 
 /* winnaar */
+.sticker { position: absolute; right: 12px; bottom: 12px; z-index: 3; background: var(--geel); color: #1b1300; font-weight: 900; font-size: clamp(18px, 1.5vw, 30px); line-height: 1; padding: .3em .45em; border-radius: 12px; transform: rotate(-6deg); box-shadow: 0 4px 12px rgba(0,0,0,.5); border: 3px solid #fff6d0; white-space: nowrap; }
+.sticker i { font-style: normal; font-size: .65em; opacity: .75; }
 .finaleklok { position: fixed !important; top: 1.5vw !important; right: 2.5vw !important; z-index: 4; width: clamp(120px, 10vw, 200px) !important; }
 .finaleklok b { font-size: clamp(46px, 4.2vw, 88px) !important; }
 .kop.metklok { padding-right: clamp(140px, 12vw, 230px); }
@@ -311,8 +316,8 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=55"></script>
-<script src="net.js?v=55"></script>
+<script src="data.js?v=56"></script>
+<script src="net.js?v=56"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -429,7 +434,6 @@ function bericht(soort, d) {
       if (!du || d.duel !== S.duelIdx || !du.includes(d.keuze) || st[pid]) return;
       st[pid] = d.keuze;
       publiceer(); renderBalk();
-      if (Object.keys(st).length >= Object.keys(S.spelers).length && S.klok && klokRest() > 2500) { S.klok.eind = Date.now() + 2500; S.klok.pauze = null; }
       return;
     }
     const st = S.stemmen[S.ronde] = S.stemmen[S.ronde] || {};
@@ -721,8 +725,8 @@ function renderHuis() {
       <div class="prijsrij"><div class="prijs-top">${prijsLabel(h)}${prijsInfo(h) ? `<small>${esc(prijsInfo(h).periode)}${prijsInfo(h).afwijkend ? "" : ", hele woning"}</small>` : ""}${prijsInfo(h) && prijsInfo(h).noot ? `<small class="${prijsInfo(h).afwijkend ? "let" : ""}">${esc(prijsInfo(h).noot)}</small>` : ""}</div></div>
       <div class="hl">${esc(h.highlight)}</div>
       <div class="feiten f3">
-        ${feit("Slaapkamers", h.slaapkamers)}${feit("Badkamers", h.badkamers || "?")}${feit("Open haard", h.haard)}
-        ${feit("Bedden", h.bedden, true)}
+        <div class="feit top breed"><span>🛏️ Slaapkamers en bedden</span><b>${esc(h.slaapkamers === "?" ? "?" : h.slaapkamers)} slaapkamers. ${esc(h.bedden === "?" ? "Bedden onbekend" : h.bedden)}</b></div>
+        ${feit("Badkamers", h.badkamers || "?")}${feit("Open haard", h.haard)}
         ${feit("Vrijstaand", h.vrijstaand, h.vrijstaand.length > 26)}${feit("Max. personen", h.personen)}
         ${h.bouwjaar ? feit("Bouwjaar", h.bouwjaar) : ""}${h.woonopp ? feit("Woonopp.", h.woonopp) : ""}${h.perceel ? feit("Perceel", h.perceel) : ""}
         ${h.ligging ? feit("Ligging", h.ligging, true) : ""}
@@ -748,7 +752,7 @@ function renderStem() {
   <div class="grid${S.ronde === 3 ? " fin" : ""}" style="--n:${S.ids.length}">${S.ids.map((id, i) => {
     const h = H[id];
     return `<article class="kaart pop" style="animation-delay:${i * .12}s">
-      <div class="ft">${img(h.fotos[0])}<span class="nummer">${h.nr}</span></div>
+      <div class="ft">${img(h.fotos[0])}<span class="nummer">${h.nr}</span>${scoreSticker(h)}</div>
       <div class="tx"><h3>${esc(h.naam)}</h3><div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>${letOp(h)}
       <div class="mini"><span class="pill">${esc(h.personen)} pers.</span>${h.slaapkamers !== "?" ? `<span class="pill">${esc(h.slaapkamers.split(",")[0])} slaapk.</span>` : ""}${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}${h.vrijstaand.startsWith("Ja") ? `<span class="pill">Vrijstaand</span>` : ""}</div><div style="margin-top:6px">${prijsLabel(h)}</div>${opmHtml(id, 3)}</div>
     </article>`;
@@ -801,7 +805,7 @@ function duelKaart(id, kant, res) {
   const h = H[id], p = prijsInfo(h);
   const tel = res ? (kant === "a" ? res.va : res.vb) : null;
   return `<article class="dk" id="dk-${kant}">
-    <div class="dft">${img(h.fotos[0])}<span class="rank">Nr. ${rangVan(id)} uit ronde 1</span><div class="rood"></div>${res ? `<div class="telling">${tel}</div>` : ""}</div>
+    <div class="dft">${img(h.fotos[0])}${scoreSticker(h)}<span class="rank">Nr. ${rangVan(id)} uit ronde 1</span><div class="rood"></div>${res ? `<div class="telling">${tel}</div>` : ""}</div>
     <div class="stempel">${res && res.w === id ? "Door!" : "Eruit!"}</div>
     <div class="tx"><h3>${esc(h.naam)}</h3><div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>${letOp(h)}
       <div class="mini" style="font-size:1.15em">${prijsLabel(h)}</div>${opmHtml(id, 3)}

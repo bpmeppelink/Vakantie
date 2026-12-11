@@ -224,6 +224,14 @@ function scoreBadge(h) {
   if (!m) return `<div class="rscore"><b>★ ${esc(h.score)}</b></div>`;
   return `<div class="rscore"><b>★ ${m[1]}<i>/${m[2] || 10}</i></b><small>${m[3]} reviews</small></div>`;
 }
+function scoreSticker(h) {
+  if (!h.score) return "";
+  const m = h.score.match(/^([\d,]+)(?: \/ (\d+))?/);
+  return m ? `<span class="sticker">★ ${m[1]}<i>/${m[2] || 10}</i></span>` : "";
+}
+function slaapBlok(h) {
+  return `<div class="slaap"><div><span>🛏️ Slaapkamers</span><b>${esc(h.slaapkamers === "?" ? "Onbekend" : h.slaapkamers)}</b></div><div><span>🛌 Bedden</span><b>${esc(h.bedden === "?" ? "Onbekend" : h.bedden)}</b></div></div>`;
+}
 function prijsLabel(h) {
   const p = prijsInfo(h);
   if (!p) return `<span class="pl onbekend">Prijs onbekend</span>`;
