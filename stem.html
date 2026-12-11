@@ -7,7 +7,7 @@
 <title>Stem mee, Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=56">
+<link rel="stylesheet" href="style.css?v=58">
 <style>
 body { padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
@@ -91,8 +91,8 @@ label { font-weight: 700; display: grid; gap: 6px; }
 .binnen .pl { justify-content: center; }
 .pl.groot i { font-size: 19px; }
 .pl.groot .nb { font-size: 19px; padding: 6px 12px; }
-.pl .pp { font-weight: 800; font-size: 14px; background: rgba(255,255,255,.12); border-radius: 999px; padding: 5px 10px; }
-.pl.groot .pp { font-size: 16px; }
+.pl .pp { font-weight: 900; font-size: 18px; color: #fff; background: rgba(255,255,255,.18); border-radius: 999px; padding: 5px 11px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.3); }
+.pl.groot .pp { font-size: 22px; }
 .sitelinks { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
 .sitelinks a { display: grid; place-items: center; text-align: center; font-size: 14px; padding: 4px 10px; min-height: 46px; border-radius: 999px; background: var(--panel); color: var(--ink); font-weight: 800; text-decoration: none; box-shadow: inset 0 0 0 2px var(--geel); }
 .pl.onbekend { color: var(--dim); font-size: 14px; font-weight: 700; }
@@ -100,7 +100,7 @@ label { font-weight: 700; display: grid; gap: 6px; }
 .kw:has(.keuze.aan) { box-shadow: inset 0 0 0 3px var(--geel); }
 .kw .keuze, .kw .dknop { box-shadow: none !important; }
 .keuzes { gap: 18px !important; }
-.sticker { position: absolute; right: 6px; bottom: 6px; z-index: 2; background: var(--geel); color: #1b1300; font-weight: 900; font-size: 14px; line-height: 1; padding: 6px 8px; border-radius: 10px; transform: rotate(-6deg); box-shadow: 0 3px 8px rgba(0,0,0,.45); border: 2px solid #fff6d0; white-space: nowrap; }
+.sticker { position: absolute; right: 6px; bottom: 6px; z-index: 2; background: var(--geel); color: #1b1300; font-weight: 900; font-size: 18px; line-height: 1; padding: 6px 9px; border-radius: 11px; transform: rotate(-6deg); box-shadow: 0 3px 8px rgba(0,0,0,.45); border: 2px solid #fff6d0; white-space: nowrap; }
 .sticker i { font-style: normal; font-size: .7em; opacity: .75; margin-left: 1px; }
 .slaap { display: grid; grid-template-columns: 1fr; gap: 8px; background: var(--geel); color: #1b1300; border-radius: 16px; padding: 12px 14px; }
 .slaap > div { display: grid; gap: 2px; }
@@ -189,8 +189,8 @@ a { color: var(--geel); }
 <main id="m"><p class="dim">Laden…</p></main>
 
 <script src="lib/mqtt.min.js"></script>
-<script src="data.js?v=56"></script>
-<script src="net.js?v=56"></script>
+<script src="data.js?v=58"></script>
+<script src="net.js?v=58"></script>
 <script>
 {
 const $ = s => document.querySelector(s);

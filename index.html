@@ -6,7 +6,7 @@
 <title>Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=56">
+<link rel="stylesheet" href="style.css?v=58">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -152,7 +152,7 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .pl b { font-family: Bungee, sans-serif; color: var(--geel); font-size: 1.35em; font-weight: 400; }
 .pl i { font-style: normal; font-weight: 800; color: var(--ink); }
 .pl .nb { font-size: .9em; padding: 6px 12px; }
-.pl .pp { font-weight: 800; font-size: .75em; color: var(--ink); background: rgba(255,255,255,.12); border-radius: 999px; padding: 5px 10px; }
+.pl .pp { font-weight: 900; font-size: 1em; color: #fff; background: rgba(255,255,255,.18); border-radius: 999px; padding: .25em .6em; box-shadow: inset 0 0 0 2px rgba(255,255,255,.3); }
 .pl.onbekend { color: var(--dim); font-size: 1em; font-weight: 700; }
 /* prijs overal groter dan de tekst eromheen */
 .prijs-top { display: grid; gap: 4px; background: var(--panel2); border-radius: 16px; padding: 12px 16px; }
@@ -243,7 +243,9 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .rijen.veel .rij img { width: 6em; height: 4em; }
 
 /* winnaar */
-.sticker { position: absolute; right: 12px; bottom: 12px; z-index: 3; background: var(--geel); color: #1b1300; font-weight: 900; font-size: clamp(18px, 1.5vw, 30px); line-height: 1; padding: .3em .45em; border-radius: 12px; transform: rotate(-6deg); box-shadow: 0 4px 12px rgba(0,0,0,.5); border: 3px solid #fff6d0; white-space: nowrap; }
+.rft { position: relative; display: block; }
+.rft .sticker { right: -10px; bottom: -8px; font-size: clamp(16px, 1.35vw, 28px); padding: .25em .4em; border-width: 2px; }
+.sticker { position: absolute; right: 12px; bottom: 12px; z-index: 3; background: var(--geel); color: #1b1300; font-weight: 900; font-size: clamp(24px, 2.1vw, 42px); line-height: 1; padding: .3em .45em; border-radius: 14px; transform: rotate(-6deg); box-shadow: 0 4px 12px rgba(0,0,0,.5); border: 3px solid #fff6d0; white-space: nowrap; }
 .sticker i { font-style: normal; font-size: .65em; opacity: .75; }
 .finaleklok { position: fixed !important; top: 1.5vw !important; right: 2.5vw !important; z-index: 4; width: clamp(120px, 10vw, 200px) !important; }
 .finaleklok b { font-size: clamp(46px, 4.2vw, 88px) !important; }
@@ -316,15 +318,15 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=56"></script>
-<script src="net.js?v=56"></script>
+<script src="data.js?v=58"></script>
+<script src="net.js?v=58"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
 const OPSLAG = "aq-host-v1";
 const BEDENKTIJD = 60; // seconden per huis in ronde 1
 const INTROTIJD = 6;   // seconden aftellen voor elke ronde
-const DUELTIJD = 20;   // seconden per duel
+const DUELTIJD = 90;   // seconden per duel
 const FINALETIJD = 90; // seconden voor de top 3 in de finale
 function metKlok() { return S.fase === "huis" || S.fase === "duel" || (S.fase === "stem" && S.ronde === 3); }
 const DUELPAUZE = 9;   // seconden uitslag van een duel, daarna vanzelf verder
@@ -767,7 +769,7 @@ function renderUitslag() {
   <div class="rijen${lijst.length > 5 ? " veel" : ""}" style="${lijst.length > 5 ? `grid-template-rows:repeat(${Math.ceil(lijst.length / 2)},auto)` : ""}">${lijst.map((x, i) => {
     const h = H[x.id], isDoor = i < door;
     return `<div class="rij verborgen ${isDoor ? "door" : "uit"}" data-w="${Math.round(x.score / max * 100)}">
-      <div class="pos">${i + 1}</div>${img(h.fotos[0])}
+      <div class="pos">${i + 1}</div><span class="rft">${img(h.fotos[0])}${scoreSticker(h)}</span>
       <div><div class="nm">${esc(h.naam)}<span class="tag">${S.ronde === 3 ? (i === 0 ? "Winnaar" : "Net niet") : isDoor ? "Door" : "Eruit"}</span></div><div class="bar"><i></i></div>
       <div class="meta">${prijsLabel(h)}<span class="haard">${h.haard.startsWith("Ja") ? "Open haard" : h.haard === "?" ? "Haard ?" : "Geen haard"}</span></div>${S.ronde === 1 ? opmHtml(x.id, 2) : ""}</div>
       <div class="sc">${x.score}</div></div>`;
@@ -821,7 +823,7 @@ function renderDuel() {
   ${duelKaart(b, "b", res)}</div>`;
 }
 function renderSchema() {
-  const rij = (id, sc, kl) => { const h = H[id], p = prijsInfo(h); return `<div class="rij2 ${kl}">${img(h.fotos[0])}<div><b>${esc(h.naam)}</b><div class="meta">${prijsLabel(h)}</div></div><span class="sc">${sc}</span></div>`; };
+  const rij = (id, sc, kl) => { const h = H[id], p = prijsInfo(h); return `<div class="rij2 ${kl}"><span class="rft">${img(h.fotos[0])}${scoreSticker(h)}</span><div><b>${esc(h.naam)}</b><div class="meta">${prijsLabel(h)}</div></div><span class="sc">${sc}</span></div>`; };
   return `<div class="kop"><h2><small>Uitslag ronde 2</small>Deze 3 gaan naar de finale</h2><p class="dim">Stemmen per duel</p></div>
   <div class="schema">
     <div class="vak pop"><h3>Direct door</h3>${rij(S.bye, "Nr. 1", "door")}<p class="dim" style="margin:0">Hoogste score in ronde 1, dus meteen naar de finale.</p></div>
