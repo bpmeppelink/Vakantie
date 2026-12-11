@@ -24,6 +24,10 @@ function bvFotos(id, files) {
   const B = "https://images.oyoroomscdn.com/uploads/hotel_image/" + id + "/";
   return files.map(f => ({ src: B + f, alt: B + "large/" + f, klein: B + "large/" + f }));
 }
+function lsrFotos(id, pre, stempels) {
+  // Belvilla/Leisure-foto's (1920x1440), met de Belvilla-CDN als reserve
+  return stempels.map(t => { const f = pre + "_lsr_" + t + ".jpg"; return { src: "https://cdn.leisure-group.net/photo/web/1920x1440/" + f, alt: "https://images.oyoroomscdn.com/uploads/hotel_image/" + id + "/" + f, klein: "https://cdn.leisure-group.net/photo/web/1920x1440/" + f }; });
+}
 function vrFotos(pad, items) {
   // Vrbo-foto's: scherp op elke maat, met label per ruimte
   const B = "https://media.vrbo.com/lodging/" + pad + "/";
@@ -114,7 +118,7 @@ const HUIZEN = [
     id: "warizy", nr: 6, naam: "Villa Warizy", plaats: "Warizy (Rendeux)",
     kleur: "#5f0f40",
     highlight: "Sauna en open haard, 100 meter van het bos",
-    personen: "10", badkamers: "4, één met ligbad", slaapkamers: "5, allemaal op de 1e etage", bedden: "Mix van 2- en 1-persoons, aantallen niet vermeld", haard: "Ja", vrijstaand: "Waarschijnlijk, check de site",
+    personen: "10", badkamers: "4, één met ligbad", slaapkamers: "5, allemaal op de 1e etage", bedden: "1 tweepersoons, 8 eenpersoons", haard: "Ja", vrijstaand: "Ja, villa",
     extras: ["Sauna met douche", "Open haard", "Tuin met BBQ", "Fietsenberging"],
     feit: "Sauna met eigen douche, tuin met BBQ en een woonkeuken. Château de La Roche, het Bastogne-museum en het stuwmeer van Nisramont liggen in de buurt.",
     prijs: "",
@@ -122,7 +126,7 @@ const HUIZEN = [
     score: "4,1 / 5 (140 reviews)",
     ligging: "100 m van het bos, in de buurt van La Roche-en-Ardenne",
     url: "https://www.belvilla.nl/be/100002843/?checkin=22%2F01%2F2027&checkout=25%2F01%2F2027",
-    fotos: vrFotos("77000000/76130000/76122000/76121908", [["67ec21fa.jpg", "Buitenkant"], ["48dd2cf8.jpg", "Woonkamer"], ["aaef52c4.jpg", "Open haard"], ["83b93fd0.jpg", "Slaapkamer"], ["0bce21f4.jpg", "Entree"]]).concat(bvFotos("100002843", ["58891_lsr_2016092036998565424.jpg", "58891_lsr_2016092036970258851.jpg", "58891_lsr_2013052924529559919.jpg"]))
+    fotos: vrFotos("77000000/76130000/76122000/76121908", [["67ec21fa.jpg", "Buitenkant"], ["48dd2cf8.jpg", "Woonkamer"], ["aaef52c4.jpg", "Open haard"], ["83b93fd0.jpg", "Slaapkamer"], ["0bce21f4.jpg", "Entree"]]).concat(lsrFotos("100002843", "58891", ["2013052924529559919", "2016092036998565424", "2016092036940477758", "2016092036995291600", "2016092036982659270", "2016092036970258851", "2013052924476120463", "2016092036931907390", "2016092037005020240", "2016092036923289706", "2016092036943422806", "2016092036988985320", "2016092036979491815", "2016092036964176606", "2016092036958132197", "2016092036955149242", "2016092036946359629", "2016092036904690153", "2016092036907158669", "2016092036914903305", "2016092036926141186", "2016092037008479663", "2016092037012318905", "2016092036952276905", "2016092037001853634", "2016092036976368271", "2016092036967218533", "2016092036973281410", "2016092036985860517", "2025062051811290410", "2025062051815079545", "2025062051815942874", "2025062051816901979", "2025062051805268042", "2025062051810974337", "2025062051819116684", "2025062051805944086", "2025062051811270472", "2025062051805864752", "2025062051819762859"]))
   },
   {
     id: "lierneux", nr: 7, naam: "Heuvelverblijf met vijver", plaats: "Lierneux",
@@ -136,7 +140,7 @@ const HUIZEN = [
     woonopp: "400 m²",
     ligging: "Op een heuvel met uitzicht op Baneux, 5 km van de Baraque de Fraiture (wandelen, skiën)",
     url: "https://www.belvilla.nl/be/100017903/?checkin=22%2F01%2F2027&checkout=25%2F01%2F2027",
-    fotos: vrFotos("66000000/65570000/65569800/65569745", [["a7c70b46.jpg", "Buitenkant"], ["26f02157.jpg", "Woonkamer"], ["c034dd48.jpg", "Woonkamer"], ["bf2f4f43.jpg", "Keuken"], ["329cc7cf.jpg", "Tuin met vijver"]]).concat(bvFotos("100017903", ["214741_lsr_20140410539674472005.jpg", "214741_lsr_2014032730696677834.jpg", "214741_lsr_2014032730710957923.jpg"]))
+    fotos: vrFotos("66000000/65570000/65569800/65569745", [["a7c70b46.jpg", "Buitenkant"], ["26f02157.jpg", "Woonkamer"], ["c034dd48.jpg", "Woonkamer"], ["bf2f4f43.jpg", "Keuken"], ["329cc7cf.jpg", "Tuin met vijver"]]).concat(lsrFotos("100017903", "214741", ["20140410539674472005", "2014032730696677834", "2014032730710957923", "2014032730770576152", "2014032730681257981", "2014032730619515150", "20140410537144085133", "20140410539765867318", "201403172713766704380", "2014032730799851901", "2014032633989357898", "2014032730785436848", "2014032730635165409", "20140410539751281099", "20140410536692982083", "2014032730726550958", "2014032730650341651", "2014032730815032838", "20140410541732232242", "2014032730830661993", "20140410541653761826", "2014032730844766180", "2014032730666223114", "20150611126700857654", "20140410539807590668", "2014032730755326758", "2014032730740528653", "2014032730859409883", "2014032730874719213", "20140410539793475478", "20150611126700305023", "20140410541827141499", "20140410539659080094", "20140410539705178140", "20140410541797330944", "20140410539823881590", "2019012856339286098", "2019012856340173308", "2019012856328093598", "2019012856334722632"]))
   }
 ];
 
@@ -144,7 +148,7 @@ const HUIZEN = [
 const RONDES = [
   { nr: 1, titel: "De Kennismaking", uitleg: "Geef elk huis 1 tot 5 sterren", door: 5, soort: "sterren" },
   { nr: 2, titel: "De Duels", uitleg: "Kies per duel welk huis doorgaat", door: 3, soort: "duel" },
-  { nr: 3, titel: "De Finale", uitleg: "Kies je winnaar", door: 1, soort: "kies", aantal: 1 }
+  { nr: 3, titel: "De Finale", uitleg: "Zet de finalisten op volgorde, je favoriet eerst", door: 1, soort: "kies", aantal: 3 }
 ];
 
 // Live verbinding via een publieke MQTT-server (geen account nodig)
@@ -186,7 +190,7 @@ const LIGGING = {
 
 // ---------- Prijzen (totaal all-in, zonder borg) ----------
 // nachten: 2 = vrijdag t/m zondag, 3 = vrijdag t/m maandag. afwijkend: prijs geldt voor andere data dan 22 januari.
-const PERSONEN = 5;
+const PERSONEN = 6;
 const PRIJZEN = {
   ravir: { totaal: 1017.14, nachten: 3, periode: "vr 22 t/m ma 25 jan" },
   douce: { totaal: 1638.55, nachten: 3, periode: "vr 22 t/m ma 25 jan" },
@@ -223,7 +227,7 @@ function scoreBadge(h) {
 function prijsLabel(h) {
   const p = prijsInfo(h);
   if (!p) return `<span class="pl onbekend">Prijs onbekend</span>`;
-  return `<span class="pl"><b>${p.totaal}</b><i>voor</i><span class="nb n${p.nachten}">${p.nachten} nachten</span></span>`;
+  return `<span class="pl"><b>${p.totaal}</b><i>voor</i><span class="nb n${p.nachten}">${p.nachten} nachten</span><span class="pp">${p.pp} p.p.</span></span>`;
 }
 function nachtBadge(p, klein) {
   return `<span class="nb n${p.nachten}${klein ? " klein" : ""}">${p.nachten} nachten</span>`;

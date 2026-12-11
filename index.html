@@ -6,7 +6,7 @@
 <title>Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=46">
+<link rel="stylesheet" href="style.css?v=47">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -149,6 +149,7 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .pl b { font-family: Bungee, sans-serif; color: var(--geel); font-size: 1.35em; font-weight: 400; }
 .pl i { font-style: normal; font-weight: 800; color: var(--ink); }
 .pl .nb { font-size: .9em; padding: 6px 12px; }
+.pl .pp { font-weight: 800; font-size: .75em; color: var(--ink); background: rgba(255,255,255,.12); border-radius: 999px; padding: 5px 10px; }
 .pl.onbekend { color: var(--dim); font-size: 1em; font-weight: 700; }
 /* prijs overal groter dan de tekst eromheen */
 .prijs-top { display: grid; gap: 4px; background: var(--panel2); border-radius: 16px; padding: 12px 16px; }
@@ -300,8 +301,8 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=46"></script>
-<script src="net.js?v=46"></script>
+<script src="data.js?v=47"></script>
+<script src="net.js?v=47"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -354,14 +355,15 @@ function scores(r) {
   const st = S.stemmen[r] || {}, ids = r === 1 ? HUIZEN.map(h => h.id) : S.rondeIds[r];
   const vorige = r > 1 ? Object.fromEntries((S.uitslag[1] || []).map(x => [x.id, x.score])) : {};
   const lijst = ids.map(id => {
-    let score = 0;
+    let score = 0, eerste = 0;
     for (const p in st) {
       if (r === 1) score += +(st[p][id] || 0);
+      else if (r === 3) { const l = st[p] || [], i = l.indexOf(id); if (i >= 0) { score += 3 - i; if (i === 0) eerste++; } }
       else if ((st[p] || []).includes(id)) score += 1;
     }
-    return { id, score, tb: vorige[id] || 0 };
+    return { id, score, eerste, tb: vorige[id] || 0 };
   });
-  lijst.sort((a, b) => b.score - a.score || b.tb - a.tb || H[a.id].nr - H[b.id].nr);
+  lijst.sort((a, b) => b.score - a.score || b.eerste - a.eerste || b.tb - a.tb || H[a.id].nr - H[b.id].nr);
   return lijst;
 }
 
@@ -730,7 +732,7 @@ function album(open) {
 }
 function renderStem() {
   const R = RONDES[S.ronde - 1];
-  return `<div class="kop"><h2><small>Ronde ${S.ronde}</small>${R.titel}</h2><p>${R.uitleg} op je telefoon</p></div>
+  return `<div class="kop"><h2><small>Ronde ${S.ronde}</small>${R.titel}</h2><p>${R.uitleg} op je telefoon${S.ronde === 3 ? ". Je 1e keuze krijgt 3 punten, je 2e 2 punten en je 3e 1 punt." : ""}</p></div>
   <div class="grid" style="--n:${S.ids.length}">${S.ids.map((id, i) => {
     const h = H[id];
     return `<article class="kaart pop" style="animation-delay:${i * .12}s">
@@ -765,7 +767,7 @@ function renderWinnaar() {
     <div style="font-size:1.5em">${prijsLabel(h)}</div>
     <div class="boekblok pop" style="animation-delay:.8s">${qrSvg ? `<div class="bqr">${qrSvg}</div>` : ""}
       <div><a class="boek" href="${h.url}" target="_blank" rel="noopener">Direct boeken op de site</a><p>Scan de code met je telefoon om meteen naar de boekingspagina te gaan.</p></div></div>
-    <div class="stats">${(() => { const u = (S.uitslag[3] || []).find(x => x.id === h.id), tot = (S.uitslag[3] || []).reduce((a, x) => a + x.score, 0); return u && tot ? `<span class="pill" style="background:var(--geel);color:#1b1300">${u.score} van de ${tot} stemmen</span>` : ""; })()}<span class="pill">${esc(h.plaats)}</span><span class="pill">${esc(h.personen)} personen</span>${prijsInfo(h) ? `<span class="pill">Hele woning, ${esc(prijsInfo(h).periode)}</span>` : ""}</div>${opmHtml(h.id, 4)}</div>
+    <div class="stats">${(() => { const u = (S.uitslag[3] || []).find(x => x.id === h.id), n = Object.keys(S.stemmen[3] || {}).length; return u && n ? `<span class="pill" style="background:var(--geel);color:#1b1300">${u.score} punten, ${u.eerste} van de ${n} zetten hem op 1</span>` : ""; })()}<span class="pill">${esc(h.plaats)}</span><span class="pill">${esc(h.personen)} personen</span>${prijsInfo(h) ? `<span class="pill">Hele woning, ${esc(prijsInfo(h).periode)}</span>` : ""}</div>${opmHtml(h.id, 4)}</div>
     <div class="manfred"><div class="ballon">${esc(h.naam)} hat meinen Segen. Viel Spaß, meine Herren!<small>Manny</small></div><img src="img/manfred.jpg" alt="Manny steekt zijn duim op"></div>
   </section>${renderEindstand()}`;
 }
@@ -780,7 +782,7 @@ function renderEindstand() {
   return `<div class="eindstand" id="eindstand"><div class="ekop"><h2><small>De eindstand</small>Top ${eindstand().length}</h2><p class="dim">Tik op een foto om het huis te bekijken op de site van de aanbieder.</p></div>
     <div class="erij">${eindstand().map((id, i) => { const h = H[id]; return `<a class="ekaart${i === 0 ? " eerste" : ""}" href="${h.url}" target="_blank" rel="noopener">
       <div class="ft">${img(h.fotos[0])}<span class="plek">${i + 1}</span>${i === 0 ? `<span class="wbadge">Winnaar</span>` : ""}</div>
-      <div class="tx"><h3>${esc(h.naam)}</h3><div class="dim">${esc(h.plaats)}</div>${prijsLabel(h)}${scoreBadge(h)}<span class="naar">Bekijk op de site ↗</span></div></a>`; }).join("")}</div></div>`;
+      <div class="tx"><h3>${esc(h.naam)}</h3><div class="dim">${esc(h.plaats)}</div>${(() => { const u = (S.uitslag[3] || []).find(x => x.id === id); return u ? `<span class="pill" style="background:var(--geel);color:#1b1300">${u.score} punten</span>` : `<span class="pill">Uit in de duels</span>`; })()}${prijsLabel(h)}${scoreBadge(h)}<span class="naar">Bekijk op de site ↗</span></div></a>`; }).join("")}</div></div>`;
 }
 function rangVan(id) { const i = (S.uitslag[1] || []).findIndex(x => x.id === id); return i + 1; }
 function duelKaart(id, kant, res) {
