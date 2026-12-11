@@ -123,7 +123,7 @@ const HUIZEN = [
     feit: "Sauna met eigen douche, tuin met BBQ en een woonkeuken. Château de La Roche, het Bastogne-museum en het stuwmeer van Nisramont liggen in de buurt.",
     prijs: "",
     woonopp: "250 m²",
-    score: "4,1 / 5 (140 reviews)",
+    score: "8,2 (140 reviews)",
     ligging: "100 m van het bos, in de buurt van La Roche-en-Ardenne",
     url: "https://www.belvilla.nl/be/100002843/?checkin=22%2F01%2F2027&checkout=25%2F01%2F2027",
     fotos: vrFotos("77000000/76130000/76122000/76121908", [["67ec21fa.jpg", "Buitenkant"], ["48dd2cf8.jpg", "Woonkamer"], ["aaef52c4.jpg", "Open haard"], ["83b93fd0.jpg", "Slaapkamer"], ["0bce21f4.jpg", "Entree"]]).concat(lsrFotos("100002843", "58891", ["2013052924529559919", "2016092036998565424", "2016092036940477758", "2016092036995291600", "2016092036982659270", "2016092036970258851", "2013052924476120463", "2016092036931907390", "2016092037005020240", "2016092036923289706", "2016092036943422806", "2016092036988985320", "2016092036979491815", "2016092036964176606", "2016092036958132197", "2016092036955149242", "2016092036946359629", "2016092036904690153", "2016092036907158669", "2016092036914903305", "2016092036926141186", "2016092037008479663", "2016092037012318905", "2016092036952276905", "2016092037001853634", "2016092036976368271", "2016092036967218533", "2016092036973281410", "2016092036985860517", "2025062051811290410", "2025062051815079545", "2025062051815942874", "2025062051816901979", "2025062051805268042", "2025062051810974337", "2025062051819116684", "2025062051805944086", "2025062051811270472", "2025062051805864752", "2025062051819762859"]))
@@ -135,7 +135,7 @@ const HUIZEN = [
     personen: "9", badkamers: "4, plus aparte toiletten", slaapkamers: "5, één beneden en vier boven", bedden: "Mix van 2- en 1-persoons, aantallen niet vermeld", haard: "Ja", vrijstaand: "Ja, vrij op een heuvel",
     extras: ["Biljart en airhockey", "Open haard", "Tuin met vijver", "Twee woonkamers"],
     feit: "Twee woonkamers, grote tuin met vijver en BBQ. Winkels op 2,5 km, restaurants op 7 km.",
-    score: "4,3 / 5 (99 reviews)",
+    score: "8,6 (99 reviews)",
     prijs: "",
     woonopp: "400 m²",
     ligging: "Op een heuvel met uitzicht op Baneux, 5 km van de Baraque de Fraiture (wandelen, skiën)",
