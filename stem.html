@@ -7,7 +7,7 @@
 <title>Stem mee, Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="style.css?v=55">
 <style>
 body { padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
@@ -96,7 +96,10 @@ label { font-weight: 700; display: grid; gap: 6px; }
 .sitelinks { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
 .sitelinks a { display: grid; place-items: center; text-align: center; font-size: 14px; padding: 4px 10px; min-height: 46px; border-radius: 999px; background: var(--panel); color: var(--ink); font-weight: 800; text-decoration: none; box-shadow: inset 0 0 0 2px var(--geel); }
 .pl.onbekend { color: var(--dim); font-size: 14px; font-weight: 700; }
-.kw { position: relative; }
+.kw { position: relative; background: rgba(255, 255, 255, .07); border-radius: 22px; padding: 8px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .12); }
+.kw:has(.keuze.aan) { box-shadow: inset 0 0 0 3px var(--geel); }
+.kw .keuze, .kw .dknop { box-shadow: none !important; }
+.keuzes { gap: 18px !important; }
 .kw .knoppen { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
 .kw .knoppen > * { position: static; min-height: 50px; display: grid; place-items: center; padding: 0 6px; border-radius: 14px; font-size: 15px; font-weight: 800; text-decoration: none; box-shadow: none; }
 .kw .infoknop { background: var(--geel); color: #1b1300; }
@@ -180,8 +183,8 @@ a { color: var(--geel); }
 <main id="m"><p class="dim">Laden…</p></main>
 
 <script src="lib/mqtt.min.js"></script>
-<script src="data.js?v=54"></script>
-<script src="net.js?v=54"></script>
+<script src="data.js?v=55"></script>
+<script src="net.js?v=55"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -347,7 +350,7 @@ function klokTik() {
   const ik = document.getElementById("ik");
   if (ik && introEind) { const v = String(Math.max(0, Math.ceil((introEind - Date.now()) / 1000))); if (ik.textContent !== v) { ik.textContent = v; ik.classList.remove("tel"); void ik.offsetWidth; ik.classList.add("tel"); } }
   const kb = document.getElementById("kb");
-  if (!kb || !klok || !st || (st.fase !== "huis" && st.fase !== "duel")) return;
+  if (!kb || !klok || !st || (st.fase !== "huis" && st.fase !== "duel" && st.fase !== "stem")) return;
   const rest = klok.pauze ? klok.rest : Math.max(0, klok.eind - Date.now()), sec = Math.ceil(rest / 1000);
   kb.querySelector("i").style.width = (100 * rest / klok.totaal).toFixed(1) + "%";
   kb.querySelector("span").textContent = klok.pauze ? "Pauze" : sec + "s";
@@ -434,7 +437,7 @@ function renderInner() {
     const binnen = (st.gestemd || []).includes(pid);
     if (mijn[st.ronde]) {
       const g = (st.gestemd || []).length, tot = Object.keys(st.spelers || {}).length;
-      m.innerHTML = `<div class="binnen">
+      m.innerHTML = `<div class="binnen">${klok ? `<div class="klokbalk" id="kb"><div class="spoor"><i></i></div><span></span></div>` : ""}
         <div class="vlag pop">${binnen ? "Ingediend!" : "Versturen…"}</div>
         <p class="hl" style="margin:0">${max === 1 ? "Jouw winnaar" : st.ronde === 3 ? "Jouw top 3" : "Jouw favorieten"}</p>
         <div class="keuzes">${mijn[st.ronde].filter(id => H[id]).map((id, i) => { const h = H[id];
@@ -446,7 +449,7 @@ function renderInner() {
       return;
     }
     const teken = () => {
-      m.innerHTML = `<div class="blok">
+      m.innerHTML = `<div class="blok">${klok ? `<div class="klokbalk" id="kb"><div class="spoor"><i></i></div><span></span></div>` : ""}
         <div><h2>${esc(R.titel)}</h2><p class="hl" style="margin:.3em 0 0">${max === 1 ? "Kies je winnaar" : st.ronde === 3 ? "Maak je top 3. Tik eerst je favoriet, dan je nummer 2 en dan je nummer 3." : `Kies je ${max} favorieten`}</p>${st.ronde === 3 ? `<p class="dim" style="margin:.3em 0 0">Je 1e keuze krijgt 3 punten, je 2e 2 punten, je 3e 1 punt. Tik nog eens op een huis om het weg te halen.</p>` : ""}</div>
         <div class="keuzes">${st.ids.map(id => { const h = H[id]; const aan = keuze.includes(id);
           return `<div class="kw"><button class="keuze ${aan ? "aan" : ""}" data-id="${id}"><span class="ft">${img(h.fotos[0])}</span><span><b>${esc(h.naam)}</b><small>${esc(h.plaats)}</small>${prijsLabel(h)}${h.letop ? `<small class="letopklein">⚠️ Eigenaar woont onder hetzelfde dak</small>` : ""}</span><span class="vink${st.ronde === 3 && aan ? " tv" : ""}">${aan ? (st.ronde === 3 ? trofee(keuze.indexOf(id) + 1) : keuze.indexOf(id) + 1) : ""}</span></button><div class="knoppen"><button class="infoknop" data-h="${id}">ℹ️ Info</button><button class="fotoknop" data-h="${id}">📷 Foto's</button><a class="siteknop" href="${h.url}" target="_blank" rel="noopener">🌐 Website</a></div></div>`; }).join("")}</div>
