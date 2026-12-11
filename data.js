@@ -241,4 +241,5 @@ function nachtBadge(p, klein) {
   return `<span class="nb n${p.nachten}${klein ? " klein" : ""}">${p.nachten} nachten</span>`;
 }
 function kaartEmbed(h) { return "https://maps.google.com/maps?q=" + encodeURIComponent(h.kaart) + "&z=10&output=embed"; }
+function routeLink(h) { return "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent("Groningen, Nederland") + "&destination=" + encodeURIComponent(h.kaart) + "&travelmode=driving"; }
 function kaartLink(h) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(h.kaart); }
