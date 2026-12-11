@@ -6,7 +6,7 @@
 <title>Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=51">
+<link rel="stylesheet" href="style.css?v=53">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -256,6 +256,7 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .ekaart .ft { position: relative; aspect-ratio: 4 / 3; background: var(--panel2); }
 .ekaart .ft img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ekaart .plek { position: absolute; left: 10px; top: 10px; font-family: Bungee; font-size: clamp(28px, 2.4vw, 48px); background: var(--geel); color: #1b1300; border-radius: 14px; padding: 0 .35em; line-height: 1.2; }
+.ekaart .plek.m1 { background: #f5c518; } .ekaart .plek.m2 { background: #d4d8de; } .ekaart .plek.m3 { background: #d08a4a; }
 .ekaart .wbadge { position: absolute; right: 10px; top: 10px; background: var(--groen, #34d399); color: #06261b; font-weight: 800; border-radius: 999px; padding: 4px 12px; }
 .ekaart .tx { padding: 12px 14px 16px; display: grid; gap: 6px; justify-items: start; }
 .ekaart h3 { margin: 0; font-size: clamp(18px, 1.5vw, 30px); }
@@ -306,8 +307,8 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=51"></script>
-<script src="net.js?v=51"></script>
+<script src="data.js?v=53"></script>
+<script src="net.js?v=53"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -786,7 +787,7 @@ function eindstand() {
 function renderEindstand() {
   return `<div class="eindstand" id="eindstand"><div class="ekop"><h2><small>De eindstand</small>Top ${eindstand().length}</h2><p class="dim">Tik op een foto om het huis te bekijken op de site van de aanbieder.</p></div>
     <div class="erij">${eindstand().map((id, i) => { const h = H[id]; return `<a class="ekaart${i === 0 ? " eerste" : ""}${!(S.uitslag[3] || []).some(x => x.id === id) ? " uit" : ""}" href="${h.url}" target="_blank" rel="noopener">
-      <div class="ft">${img(h.fotos[0])}<span class="plek">${i + 1}</span>${i === 0 ? `<span class="wbadge">Winnaar</span>` : ""}</div>
+      <div class="ft">${img(h.fotos[0])}<span class="plek m${i + 1}">${i + 1}</span>${i === 0 ? `<span class="wbadge">Winnaar</span>` : ""}</div>
       <div class="tx"><h3>${esc(h.naam)}</h3><div class="dim">${esc(h.plaats)}</div>${(() => { const u = (S.uitslag[3] || []).find(x => x.id === id); return u ? `<span class="pill" style="background:var(--geel);color:#1b1300">${u.score} punten</span>` : `<span class="pill" style="background:var(--koraal);color:#2a0a00">Afgevallen in de duels</span>`; })()}${prijsLabel(h)}${scoreBadge(h)}<span class="naar">Bekijk op de site ↗</span></div></a>`; }).join("")}</div></div>`;
 }
 function rangVan(id) { const i = (S.uitslag[1] || []).findIndex(x => x.id === id); return i + 1; }
