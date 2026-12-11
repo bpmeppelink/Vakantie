@@ -6,7 +6,7 @@
 <title>Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=64">
+<link rel="stylesheet" href="style.css?v=65">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -324,15 +324,15 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=64"></script>
-<script src="net.js?v=64"></script>
+<script src="data.js?v=65"></script>
+<script src="net.js?v=65"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
 const OPSLAG = "aq-host-v1";
 const BEDENKTIJD = 120; // seconden per huis in ronde 1
 const INTROTIJD = 6;   // seconden aftellen voor elke ronde
-const DUELTIJD = 120;  // seconden per duel
+const DUELTIJD = 90;   // seconden per duel
 const FINALETIJD = 90; // seconden voor de top 3 in de finale
 function metKlok() { return S.fase === "huis" || S.fase === "duel"; } // de finale heeft geen klok
 const DUELPAUZE = 9;   // seconden uitslag van een duel, daarna vanzelf verder
@@ -364,6 +364,7 @@ function topOpm(id, n) {
   return Object.entries(tel).sort((a, b) => b[1] - a[1]).slice(0, n || 3).map(([i, c]) => ({ i: +i, t: OPMERKINGEN[i], c }));
 }
 function opmHtml(id, n) {
+  return ""; // opmerkingen staan uit
   const l = topOpm(id, n); if (!l.length) return "";
   return `<div class="opm">${l.map(o => `<span class="${POSITIEF.has(o.i) ? "plus" : ""}">${esc(o.t)} ${o.c}×</span>`).join("")}</div>`;
 }
