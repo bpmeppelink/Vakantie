@@ -6,7 +6,7 @@
 <title>Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=69">
+<link rel="stylesheet" href="style.css?v=70">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -327,8 +327,8 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=69"></script>
-<script src="net.js?v=69"></script>
+<script src="data.js?v=70"></script>
+<script src="net.js?v=70"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -541,22 +541,20 @@ function master(c) {
 }
 // Tik van de klok. spanning loopt van 0 (net begonnen) tot 1 (tijd bijna op)
 function tik(hoog, spanning, dreun) {
+  // zachte houten klik, subtiel onder de muziek
   const c = geluid && audio(); if (!c) return;
   const t = c.currentTime, uit = master(c);
-  const toon = (hoog ? 2400 : 1600) + spanning * 900;
-  const g = c.createGain(), f = c.createBiquadFilter(), n = ruis(c, .06);
-  f.type = "bandpass"; f.frequency.value = toon; f.Q.value = 5;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((3.2 + spanning * 2) * .5, t + .002); g.gain.exponentialRampToValueAtTime(.001, t + .06);
-  n.connect(f); f.connect(g); g.connect(uit); n.start(t); n.stop(t + .07);
-  const o = c.createOscillator(), og = c.createGain();
-  o.type = "square"; o.frequency.value = (hoog ? 1100 : 800) + spanning * 500;
-  og.gain.setValueAtTime((.22 + spanning * .2) * .5, t); og.gain.exponentialRampToValueAtTime(.001, t + .045);
-  o.connect(og); og.connect(uit); o.start(t); o.stop(t + .05);
+  const o = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain();
+  o.type = "triangle"; o.frequency.setValueAtTime((hoog ? 880 : 660) + spanning * 120, t); o.frequency.exponentialRampToValueAtTime((hoog ? 620 : 470), t + .05);
+  lp.type = "lowpass"; lp.frequency.value = 1800;
+  const v = .07 + spanning * .06;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0005, t + .09);
+  o.connect(lp); lp.connect(g); g.connect(uit); o.start(t); o.stop(t + .1);
   if (dreun) {
     const d = c.createOscillator(), dg = c.createGain();
-    d.type = "sine"; d.frequency.setValueAtTime(95, t); d.frequency.exponentialRampToValueAtTime(45, t + .18);
-    dg.gain.setValueAtTime((.9 + spanning * .6) * .5, t); dg.gain.exponentialRampToValueAtTime(.001, t + .22);
-    d.connect(dg); dg.connect(uit); d.start(t); d.stop(t + .25);
+    d.type = "sine"; d.frequency.setValueAtTime(90, t); d.frequency.exponentialRampToValueAtTime(55, t + .16);
+    dg.gain.setValueAtTime(.18 + spanning * .1, t); dg.gain.exponentialRampToValueAtTime(.001, t + .18);
+    d.connect(dg); dg.connect(uit); d.start(t); d.stop(t + .2);
   }
 }
 // Tadaaa bij de onthulling: korte roffel, bekkenslag en een koperen ta-daaa
@@ -664,7 +662,7 @@ function klokLus() {
     const stap = rest > 10000 ? 4 : rest > 5000 ? 2 : 1;
     if (kwart % stap === 0) {
       const spanning = 1 - rest / klokTotaal();
-      tik(Math.floor(kwart / stap) % 2 === 0, spanning, kwart % 4 === 0);
+      tik(Math.floor(kwart / stap) % 2 === 0, spanning, rest <= 10000 && kwart % 4 === 0);
     }
   }
   laatsteSec = kwart;
