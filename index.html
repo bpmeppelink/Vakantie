@@ -6,7 +6,7 @@
 <title>Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=65">
+<link rel="stylesheet" href="style.css?v=66">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -244,6 +244,7 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 
 /* winnaar */
 .rft { position: relative; display: block; }
+.dft .sticker { left: 14px; right: auto; }
 .rft .sticker { right: -10px; bottom: -8px; font-size: clamp(16px, 1.35vw, 28px); padding: .25em .4em; border-width: 2px; }
 .sticker { position: absolute; right: 12px; bottom: 12px; z-index: 3; background: var(--geel); color: #1b1300; font-weight: 900; font-size: clamp(24px, 2.1vw, 42px); line-height: 1; padding: .3em .45em; border-radius: 14px; transform: rotate(-6deg); box-shadow: 0 4px 12px rgba(0,0,0,.5); border: 3px solid #fff6d0; white-space: nowrap; }
 .sticker i { font-style: normal; font-size: .65em; opacity: .75; }
@@ -324,8 +325,8 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=65"></script>
-<script src="net.js?v=65"></script>
+<script src="data.js?v=66"></script>
+<script src="net.js?v=66"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -335,7 +336,7 @@ const INTROTIJD = 6;   // seconden aftellen voor elke ronde
 const DUELTIJD = 90;   // seconden per duel
 const FINALETIJD = 90; // seconden voor de top 3 in de finale
 function metKlok() { return S.fase === "huis" || S.fase === "duel"; } // de finale heeft geen klok
-const DUELPAUZE = 9;   // seconden uitslag van een duel, daarna vanzelf verder
+const DUELPAUZE = 12;   // seconden uitslag van een duel, daarna vanzelf verder
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 const H = Object.fromEntries(HUIZEN.map(h => [h.id, h]));
 const params = new URLSearchParams(location.search);
@@ -477,7 +478,49 @@ let ac = null, geluid = true, laatsteSec = null;
 function audio() {
   if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
   if (ac && ac.state === "suspended") ac.resume();
+  if (ac) laadGeluiden(ac);
   return ac;
+}
+// ---------- geluidsbestanden (geluid/*.mp3) ----------
+const BUF = {}; window.BUFDBG = BUF;
+function laadGeluiden(c) {
+  for (const k of ["gun", "eind", "muziek"]) if (!(k in BUF)) {
+    BUF[k] = "laden";
+    fetch("geluid/" + k + ".mp3").then(r => r.arrayBuffer()).then(a => new Promise((ok, nee) => c.decodeAudioData(a, ok, nee)))
+      .then(b => { BUF[k] = b; muziekCheck(); }).catch(() => { BUF[k] = null; });
+  }
+}
+function heeft(k) { return BUF[k] && typeof BUF[k] === "object"; }
+function speel(k, vol) {
+  const c = geluid && audio(); if (!c || !heeft(k)) return false;
+  const src = c.createBufferSource(), g = c.createGain();
+  src.buffer = BUF[k]; g.gain.value = vol; src.connect(g); g.connect(c.destination); src.start();
+  return true;
+}
+// achtergrondmuziek onder de klok (ronde 1 en 2) en in de finale
+const MUZVOL = .32;
+let muz = null, muzPos = 0, muzStart = 0;
+function muziekWil() {
+  if (!geluid || !S) return false;
+  if ((S.fase === "huis" || S.fase === "duel") && S.klok && S.klok.pauze == null) return true;
+  if (S.fase === "duelUit") return true;
+  return S.fase === "stem" && S.ronde === 3;
+}
+function muziekCheck() {
+  const c = ac; if (!c || !heeft("muziek")) return;
+  const wil = muziekWil();
+  if (wil && !muz) {
+    const src = c.createBufferSource(), g = c.createGain();
+    src.buffer = BUF.muziek; src.loop = true; src.connect(g); g.connect(c.destination);
+    g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(MUZVOL, c.currentTime + 1);
+    const off = muzPos % BUF.muziek.duration; src.start(0, off); muzStart = c.currentTime - off;
+    muz = { src, g };
+  } else if (!wil && muz) {
+    const { src, g } = muz, t = c.currentTime;
+    muzPos = t - muzStart;
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .6);
+    src.stop(t + .65); muz = null;
+  }
 }
 document.addEventListener("pointerdown", audio);
 document.addEventListener("keydown", audio);
@@ -501,16 +544,16 @@ function tik(hoog, spanning, dreun) {
   const toon = (hoog ? 2400 : 1600) + spanning * 900;
   const g = c.createGain(), f = c.createBiquadFilter(), n = ruis(c, .06);
   f.type = "bandpass"; f.frequency.value = toon; f.Q.value = 5;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(3.2 + spanning * 2, t + .002); g.gain.exponentialRampToValueAtTime(.001, t + .06);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((3.2 + spanning * 2) * .5, t + .002); g.gain.exponentialRampToValueAtTime(.001, t + .06);
   n.connect(f); f.connect(g); g.connect(uit); n.start(t); n.stop(t + .07);
   const o = c.createOscillator(), og = c.createGain();
   o.type = "square"; o.frequency.value = (hoog ? 1100 : 800) + spanning * 500;
-  og.gain.setValueAtTime(.22 + spanning * .2, t); og.gain.exponentialRampToValueAtTime(.001, t + .045);
+  og.gain.setValueAtTime((.22 + spanning * .2) * .5, t); og.gain.exponentialRampToValueAtTime(.001, t + .045);
   o.connect(og); og.connect(uit); o.start(t); o.stop(t + .05);
   if (dreun) {
     const d = c.createOscillator(), dg = c.createGain();
     d.type = "sine"; d.frequency.setValueAtTime(95, t); d.frequency.exponentialRampToValueAtTime(45, t + .18);
-    dg.gain.setValueAtTime(.9 + spanning * .6, t); dg.gain.exponentialRampToValueAtTime(.001, t + .22);
+    dg.gain.setValueAtTime((.9 + spanning * .6) * .5, t); dg.gain.exponentialRampToValueAtTime(.001, t + .22);
     d.connect(dg); dg.connect(uit); d.start(t); d.stop(t + .25);
   }
 }
@@ -575,7 +618,7 @@ function pauzeer() {
   if (!metKlok() || !S.klok) return;
   if (S.klok.pauze != null) { S.klok.eind = Date.now() + S.klok.pauze; S.klok.pauze = null; }
   else S.klok.pauze = Math.max(0, S.klok.eind - Date.now());
-  publiceer(); renderBalk(); klokLus();
+  publiceer(); renderBalk(); klokLus(); muziekCheck();
 }
 function toonPassief() {
   stopCarrousel();
@@ -699,7 +742,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "f" || e.key === "F") album(!document.querySelector(".album"));
   if (e.key === "Escape") album(false);
   if (e.key === "p" || e.key === "P") pauzeer();
-  if (e.key === "m" || e.key === "M") { geluid = !geluid; renderBalk(); }
+  if (e.key === "m" || e.key === "M") { geluid = !geluid; renderBalk(); muziekCheck(); }
 });
 
 // ---------- weergave ----------
@@ -896,15 +939,17 @@ function knal() {
 }
 function schiet(kaart) {
   const ft = kaart.querySelector(".dft"); if (!ft) return;
-  const schoten = 18, gaten = [];
+  const metGun = speel("gun", 1);
+  const schoten = metGun ? 40 : 18, gaten = [];
+  const wanneer = i => metGun ? (i < 6 ? i * 100 : 1300 + (i - 6) * 125) : i * 80 + (i > 9 ? 260 : 0);
   for (let i = 0; i < schoten; i++) setTimeout(() => {
     const x = 8 + Math.random() * 84, y = 8 + Math.random() * 70;
     gaten.push([x, y]);
     if (Math.random() < .5) { const sp = document.createElement("div"); sp.className = "spat"; sp.style.left = x + "%"; sp.style.top = y + "%"; ft.appendChild(sp); }
     const g = document.createElement("div"); g.className = "gat"; g.style.left = x + "%"; g.style.top = y + "%"; ft.appendChild(g);
-    knal();
+    if (!metGun) knal();
     kaart.classList.remove("schok"); void kaart.offsetWidth; kaart.classList.add("schok");
-  }, i * 80 + (i > 9 ? 260 : 0));
+  }, wanneer(i));
   setTimeout(() => {
     kaart.classList.add("dood", "stempel-aan");
     gaten.slice().sort(() => Math.random() - .5).slice(0, 9).forEach(([x, y], k) => {
@@ -916,7 +961,7 @@ function schiet(kaart) {
       d.style.animationDelay = (k * .15) + "s";
       ft.appendChild(d);
     });
-  }, schoten * 80 + 500);
+  }, wanneer(schoten - 1) + 500);
 }
 function confetti() {
   const c = $("#confetti"), kl = ["#ffd23f", "#ff6b4a", "#46d39a", "#f6f3ea", "#2e86ab"];
@@ -949,7 +994,7 @@ function renderBalk() {
     ${label ? `<button id="bVerder" ${S.fase === "lobby" && !spelers.length ? "disabled" : ""}>${label}</button>` : ""}`;
   $("#bVerder") && ($("#bVerder").onclick = () => volgende());
   $("#bPauze") && ($("#bPauze").onclick = pauzeer);
-  $("#bGeluid") && ($("#bGeluid").onclick = () => { geluid = !geluid; if (geluid) audio(); renderBalk(); });
+  $("#bGeluid") && ($("#bGeluid").onclick = () => { geluid = !geluid; if (geluid) audio(); renderBalk(); muziekCheck(); });
   $("#bTerug") && ($("#bTerug").onclick = terug);
   $("#bAlbum") && ($("#bAlbum").onclick = () => album(true));
   $("#bOpnieuw") && ($("#bOpnieuw").onclick = opnieuw);
@@ -958,6 +1003,7 @@ function renderBalk() {
 }
 
 function render() {
+  setTimeout(muziekCheck, 0);
   stopCarrousel();
   album(false);
   $("#confetti").innerHTML = "";
@@ -990,7 +1036,7 @@ function render() {
   if (S.fase !== "winnaar") topOpen = false;
   if (S.fase === "winnaar") {
     confetti(); winCarrousel();
-    if (tadaaVoor !== S.spel + S.winnaar) { tadaaVoor = S.spel + S.winnaar; tadaa(); }
+    if (tadaaVoor !== S.spel + S.winnaar) { tadaaVoor = S.spel + S.winnaar; if (!speel("eind", 1)) tadaa(); }
     const es = $("#eindstand"); if (es) es.classList.toggle("open", topOpen);
   }
 }
