@@ -6,7 +6,7 @@
 <title>Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=66">
+<link rel="stylesheet" href="style.css?v=67">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -243,6 +243,8 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .rijen.veel .rij img { width: 6em; height: 4em; }
 
 /* winnaar */
+.geluidhint { position: fixed; top: 18px; right: 18px; z-index: 8; background: var(--geel); color: #1b1300; font-weight: 800; border-radius: 999px; padding: .6em 1.2em; font-size: clamp(16px, 1.3vw, 24px); box-shadow: 0 8px 24px rgba(0,0,0,.4); animation: puls 1.6s ease-in-out infinite; }
+@keyframes puls { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 .rft { position: relative; display: block; }
 .dft .sticker { left: 14px; right: auto; }
 .rft .sticker { right: -10px; bottom: -8px; font-size: clamp(16px, 1.35vw, 28px); padding: .25em .4em; border-width: 2px; }
@@ -325,8 +327,8 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=66"></script>
-<script src="net.js?v=66"></script>
+<script src="data.js?v=67"></script>
+<script src="net.js?v=67"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -503,7 +505,7 @@ let muz = null, muzPos = 0, muzStart = 0;
 function muziekWil() {
   if (!geluid || !S) return false;
   if ((S.fase === "huis" || S.fase === "duel") && S.klok && S.klok.pauze == null) return true;
-  if (S.fase === "duelUit") return true;
+  if (S.fase === "duelUit" || S.fase === "lobby") return true;
   return S.fase === "stem" && S.ronde === 3;
 }
 function muziekCheck() {
@@ -522,7 +524,7 @@ function muziekCheck() {
     src.stop(t + .65); muz = null;
   }
 }
-document.addEventListener("pointerdown", audio);
+document.addEventListener("pointerdown", () => { audio(); const h = document.getElementById("geluidHint"); if (h) h.remove(); setTimeout(muziekCheck, 300); });
 document.addEventListener("keydown", audio);
 function ruis(c, duur) {
   const buf = c.createBuffer(1, Math.ceil(c.sampleRate * duur), c.sampleRate), d = buf.getChannelData(0);
@@ -765,7 +767,7 @@ function renderLobby() {
   let qrSvg = "";
   try { const qr = qrcode(0, "M"); qr.addData(joinUrl()); qr.make(); qrSvg = qr.createSvgTag(8, 2); } catch (e) { qrSvg = ""; }
   const namen = Object.values(S.spelers);
-  return `<section class="lobby">
+  return `<section class="lobby">${ac && ac.state === "running" ? "" : `<button class="geluidhint" id="geluidHint">🔊 Tik hier voor muziek</button>`}
     <div>
       <h1><span>Welkom bij de</span>Ardennen Showdown</h1>
       <p class="sub">22 t/m 25 januari 2027. ${HUIZEN.length} huizen, drie rondes en maar één winnaar.</p>
