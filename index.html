@@ -6,7 +6,7 @@
 <title>Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=70">
+<link rel="stylesheet" href="style.css?v=72">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -25,7 +25,7 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .lobby h1 span { display: block; color: var(--ink); font-size: .45em; margin-bottom: .25em; }
 .lobby .sub { font-size: 1.4em; margin: 1em 0; }
 .manny-start { display: flex; align-items: center; gap: 1.4vw; margin: 1.2em 0 .4em; }
-.manny-start img { width: clamp(110px, 9vw, 190px); border-radius: 22px; border: 5px solid var(--ink); box-shadow: 0 16px 40px rgba(0, 0, 0, .45); animation: opkomst .9s .4s cubic-bezier(.2, 1.3, .4, 1) both; transform-origin: bottom; }
+.manny-start img { width: clamp(150px, 13vw, 270px); border-radius: 22px; border: 5px solid var(--ink); box-shadow: 0 16px 40px rgba(0, 0, 0, .45); animation: opkomst .9s .4s cubic-bezier(.2, 1.3, .4, 1) both; transform-origin: bottom; }
 .ballon2 { position: relative; background: var(--ink); color: #12221b; font-weight: 800; font-size: clamp(16px, 1.4vw, 28px); line-height: 1.25; padding: .7em 1em; border-radius: 20px; max-width: 26em; animation: pop .5s 1.1s cubic-bezier(.2, 1.4, .4, 1) both; }
 .ballon2::before { content: ""; position: absolute; left: -18px; top: 50%; transform: translateY(-50%); border: 11px solid transparent; border-right: 20px solid var(--ink); border-left: 0; }
 .ballon2 small { display: block; font-size: .65em; color: #3c5a4c; margin-top: .25em; }
@@ -243,6 +243,18 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .rijen.veel .rij img { width: 6em; height: 4em; }
 
 /* winnaar */
+.lobby .rechts { display: grid; gap: 1.2em; }
+.lobby .spelers { justify-content: center; margin-top: 0; }
+@media (max-height: 820px) {
+  .lobby h1 { font-size: clamp(40px, 5.4vw, 110px); }
+  .lobby .sub { font-size: 1.15em; margin: .6em 0; }
+  .lobby .qr svg { width: min(100%, 38vh); }
+  .lobby .toegang .code { font-size: clamp(40px, 4.5vw, 90px); }
+  .huis .info .wist { display: none; }
+  .dk .feats, .grid.fin .feats { display: none; }
+  .dk .dft { aspect-ratio: 5 / 2 !important; }
+  .grid.fin .kaart .ft { aspect-ratio: 5 / 2 !important; }
+}
 .geluidhint { position: fixed; top: 18px; right: 18px; z-index: 8; background: var(--geel); color: #1b1300; font-weight: 800; border-radius: 999px; padding: .6em 1.2em; font-size: clamp(16px, 1.3vw, 24px); box-shadow: 0 8px 24px rgba(0,0,0,.4); animation: puls 1.6s ease-in-out infinite; }
 @keyframes puls { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 .rft { position: relative; display: block; }
@@ -298,7 +310,7 @@ body { font-size: clamp(16px, 1.15vw, 24px); }
 .winfoto .wf img.zicht { opacity: 1; }
 .winfoto .lint { position: absolute; left: 0; top: 22px; z-index: 3; background: var(--geel); color: #1b1300; font-family: Bungee; font-size: clamp(20px, 1.8vw, 36px); padding: .25em .8em .25em .6em; border-radius: 0 999px 999px 0; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
 .winfoto .sticker { left: 16px; right: auto; bottom: 16px; }
-.manfred { position: absolute; right: 2.5vw; bottom: 100px; z-index: 3; width: clamp(150px, 14vw, 280px); animation: opkomst 1s 1.2s cubic-bezier(.2, 1.3, .4, 1) both; }
+.manfred { position: absolute; right: 2.5vw; bottom: 96px; z-index: 3; width: clamp(200px, 19vw, 380px); animation: opkomst 1s 1.2s cubic-bezier(.2, 1.3, .4, 1) both; }
 .manfred img { width: 100%; display: block; border-radius: 24px; box-shadow: 0 30px 70px rgba(0, 0, 0, .55); border: 5px solid var(--ink); }
 .manfred .ballon { position: absolute; right: 108%; bottom: 20%; width: clamp(200px, 17vw, 340px); background: var(--ink); color: #12221b; font-weight: 800; font-size: clamp(16px, 1.35vw, 26px); line-height: 1.2; padding: .7em .9em; border-radius: 22px; box-shadow: 0 14px 40px rgba(0, 0, 0, .4); animation: pop .5s 2.1s cubic-bezier(.2, 1.4, .4, 1) both; }
 .manfred .ballon::after { content: ""; position: absolute; right: -16px; top: 40%; border: 12px solid transparent; border-left: 20px solid var(--ink); }
@@ -327,8 +339,8 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=70"></script>
-<script src="net.js?v=70"></script>
+<script src="data.js?v=72"></script>
+<script src="net.js?v=72"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -524,7 +536,11 @@ function muziekCheck() {
     src.stop(t + .65); muz = null;
   }
 }
-document.addEventListener("pointerdown", () => { audio(); const h = document.getElementById("geluidHint"); if (h) h.remove(); setTimeout(muziekCheck, 300); });
+// scherm van de tv/tablet niet laten uitgaan tijdens het spel
+let wakeLock = null;
+async function houdWakker() { try { if ("wakeLock" in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } } catch (e) { wakeLock = null; } }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") houdWakker(); });
+document.addEventListener("pointerdown", () => { audio(); houdWakker(); const h = document.getElementById("geluidHint"); if (h) h.remove(); setTimeout(muziekCheck, 300); });
 document.addEventListener("keydown", audio);
 function ruis(c, duur) {
   const buf = c.createBuffer(1, Math.ceil(c.sampleRate * duur), c.sampleRate), d = buf.getChannelData(0);
@@ -761,6 +777,7 @@ function prijsFeiten(h) {
 let carrousel = null;
 function stopCarrousel() { if (carrousel) clearInterval(carrousel); carrousel = null; }
 
+function uitlegTV(R) { return S.ronde === 3 ? "Maak op je telefoon je top 3, je favoriet eerst" : R.uitleg + " op je telefoon"; }
 function renderLobby() {
   let qrSvg = "";
   try { const qr = qrcode(0, "M"); qr.addData(joinUrl()); qr.make(); qrSvg = qr.createSvgTag(8, 2); } catch (e) { qrSvg = ""; }
@@ -771,13 +788,13 @@ function renderLobby() {
       <p class="sub">22 t/m 25 januari 2027. ${HUIZEN.length} huizen, drie rondes en maar één winnaar.</p>
       <p class="dim" style="font-size:1.15em">Scan de code met je telefoon, vul je naam in en stem mee. De beste huizen gaan door naar de finale.</p>
       <div class="manny-start"><img src="img/manny-v2.jpg" alt="Manny steekt zijn duim op"><div class="ballon2">Los geht's! Handy raus und scannen, meine Herren.<small>Manny</small></div></div>
-      <div class="spelers">${namen.length ? namen.map(n => `<span class="pill pop">${esc(n)}</span>`).join("") : `<span class="dim">Nog niemand binnen…</span>`}</div>
     </div>
-    <div class="toegang pop">
+    <div class="rechts"><div class="toegang pop">
       <div class="qr">${qrSvg}</div>
       <div class="code">${S.code}</div>
       <div class="url">${esc(joinUrl().replace(/^https?:\/\//, ""))}</div>
     </div>
+    <div class="spelers">${namen.length ? namen.map(n => `<span class="pill pop">${esc(n)}</span>`).join("") : `<span class="dim">Nog niemand binnen…</span>`}</div></div>
   </section>`;
 }
 function renderIntro() {
@@ -787,7 +804,7 @@ function renderIntro() {
   return `<section class="intro">
     <div class="nr pop">Ronde ${S.ronde}</div>
     <h2 class="rijs">${R.titel}</h2>
-    <p class="rijs" style="color:var(--geel);font-weight:800">${R.uitleg} op je telefoon</p>
+    <p class="rijs" style="color:var(--geel);font-weight:800">${uitlegTV(R)}</p>
     <p class="dim rijs">${tekst}</p>
     <div class="introaftel rijs"><span>${S.ronde === 1 ? "Het eerste huis komt over" : S.ronde === 2 ? "Het eerste duel begint over" : "Stemmen begint over"}</span>
       <div class="klok intro-klok"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="ring" id="introRing" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><b id="introKlok">${INTROTIJD}</b></div></div>
@@ -832,13 +849,13 @@ function album(open) {
 }
 function renderStem() {
   const R = RONDES[S.ronde - 1];
-  return `<div class="kop"><h2><small>Ronde ${S.ronde}</small>${R.titel}</h2><p>${R.uitleg} op je telefoon${S.ronde === 3 ? ". Je 1e keuze krijgt 3 punten, je 2e 2 punten en je 3e 1 punt." : ""}</p></div>
+  return `<div class="kop"><h2><small>Ronde ${S.ronde}</small>${R.titel}</h2><p>${uitlegTV(R)}${S.ronde === 3 ? ". Je 1e keuze krijgt 3 punten, je 2e 2 punten en je 3e 1 punt." : ""}</p></div>
   <div class="grid${S.ronde === 3 ? " fin" : ""}" style="--n:${S.ids.length}">${S.ids.map((id, i) => {
     const h = H[id];
     return `<article class="kaart pop" style="animation-delay:${i * .12}s">
-      <div class="ft">${img(h.fotos[0])}<span class="nummer">${h.nr}</span>${scoreSticker(h)}</div>
+      <div class="ft">${img(h.fotos[0])}${S.ronde === 3 ? "" : `<span class="nummer">${h.nr}</span>`}${scoreSticker(h)}</div>
       <div class="tx"><h3>${esc(h.naam)}</h3><div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>${letOp(h)}
-      <div class="mini"><span class="pill">${esc(h.personen)} pers.</span>${h.slaapkamers !== "?" ? `<span class="pill">${esc(h.slaapkamers.split(",")[0])} slaapk.</span>` : ""}${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}${h.vrijstaand.startsWith("Ja") ? `<span class="pill">Vrijstaand</span>` : ""}</div><div style="margin-top:6px">${prijsLabel(h)}</div>${opmHtml(id, 3)}</div>
+      <div class="mini feats"><span class="pill">${esc(h.personen)} pers.</span>${h.slaapkamers !== "?" ? `<span class="pill">${esc(h.slaapkamers.split(",")[0])} slaapk.</span>` : ""}${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}${h.vrijstaand.startsWith("Ja") ? `<span class="pill">Vrijstaand</span>` : ""}</div><div style="margin-top:6px">${prijsLabel(h)}</div>${opmHtml(id, 3)}</div>
     </article>`;
   }).join("")}</div>`;
 }
@@ -905,7 +922,7 @@ function duelKaart(id, kant, res) {
     <div class="stempel">${res && res.w === id ? "Door!" : "Eruit!"}</div>
     <div class="tx"><h3>${esc(h.naam)}</h3><div class="dim">${esc(h.plaats)}</div><div class="hl">${esc(h.highlight)}</div>${letOp(h)}
       <div class="mini" style="font-size:1.15em">${prijsLabel(h)}</div>${opmHtml(id, 3)}
-      <div class="mini"><span class="pill">${esc(h.personen)} pers.</span>${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}${h.vrijstaand.startsWith("Ja") ? `<span class="pill">Vrijstaand</span>` : ""}${h.extras.filter(x => !/haard/i.test(x)).slice(0, 2).map(x => `<span class="pill">${esc(x)}</span>`).join("")}</div>
+      <div class="mini feats"><span class="pill">${esc(h.personen)} pers.</span>${h.haard.startsWith("Ja") ? `<span class="pill">Open haard</span>` : ""}${h.vrijstaand.startsWith("Ja") ? `<span class="pill">Vrijstaand</span>` : ""}${h.extras.filter(x => !/haard/i.test(x)).slice(0, 2).map(x => `<span class="pill">${esc(x)}</span>`).join("")}</div>
     </div></article>`;
 }
 function renderDuel() {
