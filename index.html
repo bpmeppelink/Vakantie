@@ -6,7 +6,7 @@
 <title>Ardennen Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=67">
+<link rel="stylesheet" href="style.css?v=68">
 <style>
 body { font-size: clamp(16px, 1.15vw, 24px); }
 #app { min-height: 100vh; display: flex; flex-direction: column; }
@@ -327,8 +327,8 @@ a.boek { display: inline-flex; align-items: center; min-height: 64px; padding: 0
 
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="data.js?v=67"></script>
-<script src="net.js?v=67"></script>
+<script src="data.js?v=68"></script>
+<script src="net.js?v=68"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -772,7 +772,7 @@ function renderLobby() {
       <h1><span>Welkom bij de</span>Ardennen Showdown</h1>
       <p class="sub">22 t/m 25 januari 2027. ${HUIZEN.length} huizen, drie rondes en maar één winnaar.</p>
       <p class="dim" style="font-size:1.15em">Scan de code met je telefoon, vul je naam in en stem mee. De beste huizen gaan door naar de finale.</p>
-      <div class="manny-start"><img src="img/manfred.jpg" alt="Manny steekt zijn duim op"><div class="ballon2">Los geht's! Handy raus und scannen, meine Herren.<small>Manny</small></div></div>
+      <div class="manny-start"><img src="img/manny.jpg" alt="Manny steekt zijn duim op"><div class="ballon2">Los geht's! Handy raus und scannen, meine Herren.<small>Manny</small></div></div>
       <div class="spelers">${namen.length ? namen.map(n => `<span class="pill pop">${esc(n)}</span>`).join("") : `<span class="dim">Nog niemand binnen…</span>`}</div>
     </div>
     <div class="toegang pop">
@@ -872,7 +872,7 @@ function renderWinnaar() {
       <div><a class="boek" href="${h.url}" target="_blank" rel="noopener">Direct boeken op de site</a><p>Scan de code met je telefoon om meteen naar de boekingspagina te gaan.</p></div></div>
     ${u && n ? `<div class="stats"><span class="pill" style="background:var(--geel);color:#1b1300">${u.score} punten, ${u.eerste} van de ${n} zetten hem op 1</span><span class="pill">${esc(h.personen)} personen</span></div>` : ""}</div>
     <div class="winfoto"><div class="wf" id="winFotos">${h.fotos.slice(0, 10).map((f, i) => img(f, i === 0 ? "zicht" : "")).join("")}</div><span class="lint">🏆 Winnaar</span>${scoreSticker(h)}</div>
-    <div class="manfred"><div class="ballon">${esc(h.naam)} hat meinen Segen. Viel Spaß, meine Herren!<small>Manny</small></div><img src="img/manfred.jpg" alt="Manny steekt zijn duim op"></div>
+    <div class="manfred"><div class="ballon">${esc(h.naam)} hat meinen Segen. Viel Spaß, meine Herren!<small>Manny</small></div><img src="img/manny.jpg" alt="Manny steekt zijn duim op"></div>
   </section>${renderEindstand()}`;
 }
 let winTimer = null, tadaaVoor = null;
